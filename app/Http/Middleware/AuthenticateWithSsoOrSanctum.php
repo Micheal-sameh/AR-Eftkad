@@ -53,15 +53,17 @@ class AuthenticateWithSsoOrSanctum
             return $next($request);
         }
 
+        // Raw SSO tokens are only accepted when issued to one of our own clients (fail closed): with
+        // no allow-list configured they are refused outright, otherwise a token any other app on the
+        // same SSO obtained would sign its holder in here. The userinfo response is inspected before
+        // the shared middleware can provision a user.
         $allowed = config('app.sso_allowed_client_ids', []);
 
-        if (! $allowed) {
-            return $this->viaSso($request, $next);
+        if (! $token || ! $allowed) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        // Raw SSO tokens are only accepted when issued to one of our own clients. The
-        // userinfo response is inspected before the shared middleware can provision a user.
-        $raw = $token ? $this->userInfoClaims($token) : null;
+        $raw = $this->userInfoClaims($token);
 
         if (! $raw || ! $this->audienceAllowed($raw, $allowed)) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
