@@ -12,10 +12,20 @@ class UserRepository
 
     public int $perPage = 10;
 
-    public function index()
+    /** One page of users, optionally narrowed to a name or membership code containing $search. */
+    public function index(?string $search = null)
     {
+        $search = trim((string) $search);
+
         // UserResource reads ->roles for every row; eager-load to avoid one query per user.
-        return $this->model->query()->with('roles')->orderBy('name')->paginate($this->perPage);
+        return $this->model->query()->with('roles')
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.addcslashes($search, '\%_').'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('membership_code', 'like', $like));
+            })
+            ->orderBy('name')
+            ->paginate($this->perPage)
+            ->withQueryString();
     }
 
     public function find($id)

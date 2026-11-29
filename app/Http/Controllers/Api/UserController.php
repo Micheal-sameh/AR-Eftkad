@@ -32,9 +32,10 @@ class UserController extends BaseController
         return new UserResource($user->loadMissing('roles'));
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $data = $this->userService->index();
+        $search = $request->validate(['q' => 'nullable|string|max:100'])['q'] ?? null;
+        $data = $this->userService->index($search);
 
         return $this->respondResource(UserResource::collection($data['users']),
             additional_data: [

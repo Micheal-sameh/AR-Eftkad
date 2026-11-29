@@ -39,6 +39,7 @@
         </div>
         <div id="users-list"></div>
     </div>
+    <nav class="pagination hidden" id="users-pagination" aria-label="Pagination"></nav>
 
     <div class="modal-wrap hidden" id="user-modal">
         <div class="modal-backdrop" id="modal-backdrop"></div>
@@ -159,26 +160,69 @@
         </button>`;
     }
 
-    function applySearch() {
-        const q = $('users-search').value.trim().toLowerCase();
-        const filtered = allUsers.filter(function (u) {
-            return !q || (u.name || '').toLowerCase().includes(q) || (u.membership_code || '').toLowerCase().includes(q);
-        });
-        $('users-list').innerHTML = filtered.map(renderRow).join('');
-        $('users-table').classList.toggle('hidden', filtered.length === 0);
-        $('users-empty').classList.toggle('hidden', filtered.length > 0);
+    // Paging and search both happen on the server (GET /users?page=&q=), so search covers every user.
+    let currentPage = 1;
+    let lastPage = 1;
+    let loadSeq = 0;
+    let searchTimer = null;
+
+    function renderList() {
+        $('users-list').innerHTML = allUsers.map(renderRow).join('');
+        $('users-table').classList.toggle('hidden', allUsers.length === 0);
+        $('users-empty').classList.toggle('hidden', allUsers.length > 0);
     }
 
-    async function loadUsers() {
-        const res = await Eftkad.api('/users');
+    // Page numbers: first, last and the ones around the current page, with gaps as ellipses.
+    function renderPagination() {
+        const nav = $('users-pagination');
+        if (lastPage <= 1) { nav.classList.add('hidden'); return; }
+        const pages = [];
+        for (let p = 1; p <= lastPage; p++) {
+            if (p === 1 || p === lastPage || Math.abs(p - currentPage) <= 1) pages.push(p);
+            else if (pages[pages.length - 1] !== '…') pages.push('…');
+        }
+        nav.innerHTML =
+            '<button type="button" class="pg-btn pg-arrow" data-page="' + (currentPage - 1) + '"' + (currentPage <= 1 ? ' disabled' : '') + ' aria-label="Previous">&lsaquo;</button>' +
+            pages.map(function (p) {
+                return p === '…' ? '<span class="pg-gap">…</span>'
+                    : '<button type="button" class="pg-btn' + (p === currentPage ? ' active' : '') + '" data-page="' + p + '"' + (p === currentPage ? ' aria-current="page"' : '') + '>' + p + '</button>';
+            }).join('') +
+            '<button type="button" class="pg-btn pg-arrow" data-page="' + (currentPage + 1) + '"' + (currentPage >= lastPage ? ' disabled' : '') + ' aria-label="Next">&rsaquo;</button>' +
+            '<span class="pg-info">' + Eftkad.esc(UI_TEXT.fg.visits.page_of.replace(':p', currentPage).replace(':n', lastPage)) + '</span>';
+        nav.classList.remove('hidden');
+    }
+
+    // Loads one page (default: the current one). Responses from an older page/search are dropped.
+    async function loadUsers(page) {
+        page = page || currentPage;
+        const seq = ++loadSeq;
+        $('users-error').classList.add('hidden');
+
+        const params = new URLSearchParams({ page: page });
+        const q = $('users-search').value.trim();
+        if (q) params.set('q', q);
+        const res = await Eftkad.api('/users?' + params.toString());
+
+        if (seq !== loadSeq) return;
         $('users-loading').classList.add('hidden');
 
         if (!res.ok || !res.data) {
             $('users-error').classList.remove('hidden');
             return;
         }
+        const meta = res.data.meta || {};
+        lastPage = meta.last_page || 1;
+        // The page emptied out (e.g. its last user was deleted): step back to the new last page.
+        if (page > lastPage) return loadUsers(lastPage);
+        currentPage = meta.current_page || page;
         allUsers = res.data.data || [];
-        applySearch();
+        renderList();
+        renderPagination();
+    }
+
+    function onSearchInput() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { loadUsers(1); }, 300);
     }
 
     let enums = {};
@@ -360,7 +404,13 @@
         Eftkad.cachedApi('/settings/enums').then(function (res) {
             if (res.ok && res.data) enums = res.data.data || {};
         });
-        $('users-search').addEventListener('input', applySearch);
+        $('users-search').addEventListener('input', onSearchInput);
+        $('users-pagination').addEventListener('click', function (e) {
+            const b = e.target.closest('[data-page]');
+            if (!b || b.disabled) return;
+            loadUsers(parseInt(b.getAttribute('data-page'), 10));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
         $('users-list').addEventListener('click', function (e) {
             const row = e.target.closest('.user-row');
             if (!row) return;

@@ -9,9 +9,9 @@ class UserService
 {
     public function __construct(protected UserRepository $userRepository) {}
 
-    public function index()
+    public function index(?string $search = null)
     {
-        $users = $this->userRepository->index();
+        $users = $this->userRepository->index($search);
 
         return [
             'users' => $users,
