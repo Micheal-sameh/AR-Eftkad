@@ -46,9 +46,14 @@
             return;
         }
 
+        // Set by the login page that started this sign-in. A link started elsewhere has none (or a
+        // different one), and the server refuses it. Used once either way.
+        var nonce = null;
+        try { nonce = localStorage.getItem('eftkad_sso_nonce'); localStorage.removeItem('eftkad_sso_nonce'); } catch (e) {}
+
         var res = await Eftkad.api('/auth/avarewase/callback', {
             method: 'POST',
-            body: { code: code, state: state },
+            body: { code: code, state: state, nonce: nonce || '' },
         });
 
         if (res.ok && res.data && res.data.data && res.data.data.token) {

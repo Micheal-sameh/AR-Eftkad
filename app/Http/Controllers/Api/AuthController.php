@@ -26,14 +26,24 @@ class AuthController extends BaseController
      * The mobile app does not use this endpoint — it does PKCE directly
      * against avarewase-sso and sends the resulting SSO access token straight
      * to the API, validated by App\Http\Middleware\AuthenticateWithSsoOrSanctum.
+     *
+     * The browser sends a random `nonce` it keeps in its own storage; only its hash is cached
+     * with the verifier, and the callback must present the same nonce. That binds the flow to
+     * the browser that started it: a code/state link started by someone else (login CSRF,
+     * signing the victim in as the attacker) is refused.
      */
-    public function avarewaseRedirect(AvarewaseClient $client)
+    public function avarewaseRedirect(Request $request, AvarewaseClient $client)
     {
+        $nonce = $request->validate(['nonce' => 'required|string|min:32|max:128'])['nonce'];
+
         $state = $client->pkce()->state();
         $verifier = $client->pkce()->verifier();
         $challenge = $client->pkce()->challengeFor($verifier);
 
-        Cache::put($this->avarewaseCacheKey($state), $verifier, now()->addMinutes(5));
+        Cache::put($this->avarewaseCacheKey($state), [
+            'verifier' => $verifier,
+            'nonce' => hash('sha256', $nonce),
+        ], now()->addMinutes(5));
 
         return $this->apiResponse([
             'url' => $client->authorizationUrl($state, $challenge),
@@ -56,9 +66,16 @@ class AuthController extends BaseController
         $request->validate([
             'code' => 'required|string',
             'state' => 'required|string',
+            'nonce' => 'nullable|string|max:128',
         ]);
 
-        $verifier = Cache::pull($this->avarewaseCacheKey($request->string('state')->toString()));
+        // One-time: pulled even when the nonce doesn't match, so a leaked code/state can't be retried.
+        $pending = Cache::pull($this->avarewaseCacheKey($request->string('state')->toString()));
+        $verifier = is_array($pending)
+            && is_string($pending['nonce'] ?? null)
+            && hash_equals($pending['nonce'], hash('sha256', $request->string('nonce')->toString()))
+            ? ($pending['verifier'] ?? null)
+            : null;
 
         if (! $verifier) {
             return $this->apiErrorResponse(message: trans('messages.avarewase login failed'), status_code: 422);

@@ -115,7 +115,13 @@
             setLoading(true);
             errorBox.classList.add('hidden');
 
-            var res = await Eftkad.api('/auth/avarewase/redirect');
+            // Binds this sign-in to this browser: the callback page must hand the same nonce back.
+            var bytes = new Uint8Array(32);
+            crypto.getRandomValues(bytes);
+            var nonce = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+            try { localStorage.setItem('eftkad_sso_nonce', nonce); } catch (e) {}
+
+            var res = await Eftkad.api('/auth/avarewase/redirect?nonce=' + nonce);
 
             if (res.ok && res.data && res.data.data && res.data.data.url) {
                 window.location.href = res.data.data.url;
