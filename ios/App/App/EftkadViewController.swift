@@ -89,6 +89,7 @@ class EftkadViewController: CAPBridgeViewController {
         // would fight with it.
         webView?.scrollView.bounces = false
         webView?.allowsLinkPreview = false
+        bridge?.registerPluginInstance(ChurchFramePlugin())
     }
 
     override func viewDidLoad() {
@@ -372,6 +373,37 @@ class EftkadViewController: CAPBridgeViewController {
 /// Holds the controller weakly: WKUserContentController keeps its handlers alive for as long as the
 /// web view exists, which would otherwise be a retain cycle.
 @MainActor
+/// Keeps the church website's own links inside the About Church page's frame (see MainActivity.java).
+/// Capacitor already lets a link navigate the frame itself, but one that opens a new window or replaces
+/// the page (target=_blank/_top, window.open) would be sent to Safari; while the About Church page is
+/// showing, it is loaded into the frame instead. Links to other sites keep Capacitor's handling.
+@objc(ChurchFramePlugin)
+final class ChurchFramePlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "ChurchFramePlugin"
+    let jsName = "ChurchFrame"
+    let pluginMethods: [CAPPluginMethod] = []
+
+    /// Same hosts as frame-src in the site's CSP.
+    private static let framedHosts: Set<String> = ["avarewase.org", "www.avarewase.org", "tegi.avarewase.org"]
+
+    override func shouldOverrideLoad(_ navigationAction: WKNavigationAction) -> NSNumber? {
+        guard let url = navigationAction.request.url, url.scheme == "https",
+              let host = url.host, Self.framedHosts.contains(host) else { return nil }
+
+        let topLevel = navigationAction.targetFrame == nil || navigationAction.targetFrame?.isMainFrame == true
+        if !topLevel { return false } // navigates the frame itself: allow
+
+        guard let webView = bridge?.webView, let current = webView.url,
+              current.host == "eftkad.avarewase.com",
+              current.path.hasPrefix("/about-church") || current.path.hasPrefix("/service-helper"),
+              let data = try? JSONEncoder().encode(url.absoluteString),
+              let quoted = String(data: data, encoding: .utf8) else { return nil }
+
+        webView.evaluateJavaScript("(function(u){var f=document.getElementById('cw-frame');if(f)f.src=u;})(\(quoted))")
+        return true // handled: don't open Safari
+    }
+}
+
 private final class ScriptMessageProxy: NSObject, WKScriptMessageHandler {
     weak var owner: EftkadViewController?
 

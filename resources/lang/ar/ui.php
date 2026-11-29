@@ -269,9 +269,18 @@ return [
             'eyebrow' => 'كنيستنا',
             'title' => 'عن الكنيسة',
             'subtitle' => 'أخبار ومعلومات عن الكنيسة',
+            'share_text' => 'عن كنيستنا',
+        ],
+        'service_helper' => [
+            'eyebrow' => 'خدمتك',
+            'title' => 'مساعد خدمتك',
+            'subtitle' => 'دورات وموارد تساعدك في خدمتك',
+            'share_text' => 'مساعد خدمتك',
+        ],
+        // Controls shared by the pages that show another site in a frame (partials/framed-site).
+        'frame' => [
             'open' => 'فتح الموقع',
             'share' => 'مشاركة',
-            'share_text' => 'عن كنيستنا',
             'copied' => 'تم نسخ الرابط',
             'zoom_in' => 'تكبير',
             'zoom_out' => 'تصغير',

@@ -15,6 +15,7 @@
     ['key' => 'directory', 'href' => '/directory', 'icon' => 'book', 'label' => __('ui.fg.nav.directory')],
     ['key' => 'users', 'href' => '/users', 'icon' => 'users', 'label' => __('ui.fg.nav.users'), 'managers' => true, 'in_more' => true],
     ['key' => 'about-church', 'href' => '/about-church', 'icon' => 'cross', 'label' => __('ui.fg.about_church.title'), 'in_more' => true],
+    ['key' => 'service-helper', 'href' => '/service-helper', 'icon' => 'graduation', 'label' => __('ui.fg.service_helper.title'), 'in_more' => true],
     ['key' => 'about', 'href' => '/about', 'icon' => 'info', 'label' => __('ui.fg.about.title'), 'in_more' => true],
 ])
 {{-- Phone bottom bar: Home sits in the middle (Visits and New on one side, Directory and More on the other).

@@ -58,7 +58,11 @@ import com.getcapacitor.BridgeWebViewClient;
 
 public class MainActivity extends BridgeActivity {
 
-    private static final String BASE_URL = "https://eftkad.avarewase.com";
+    private static final String BASE_HOST = "eftkad.avarewase.com";
+    private static final String BASE_URL = "https://" + BASE_HOST;
+    // Loads a URL into the About Church page's frame (#cw-frame).
+    private static final String LOAD_IN_FRAME_JS =
+        "(function(u){var f=document.getElementById('cw-frame');if(f)f.src=u;})(__URL__)";
     private static final String VISITS_URL = BASE_URL + "/visits";
     private static final String LOGIN_URL = BASE_URL + "/login";
     private static final String ABOUT_URL = BASE_URL + "/about/info?app=1";
@@ -129,6 +133,27 @@ public class MainActivity extends BridgeActivity {
         // token is valid (after biometric unlock), /login otherwise. The splash is
         // hidden only once that page has loaded.
         getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+            // The About Church page shows the church's website in a frame. Capacitor sends every
+            // link to another site out to the system browser, even one tapped inside that frame.
+            // For the church's own site instead:
+            //  - a link that navigates the frame itself stays in the frame;
+            //  - a link that opens a new window or replaces the page (target=_blank/_top, window.open)
+            //    is loaded into the frame, while the About Church page is showing.
+            // Links to other sites (which the CSP and most sites won't allow in a frame anyway),
+            // other schemes (tel:, mailto:, whatsapp:...) and other pages keep Capacitor's handling.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (isFramedSite(url)) {
+                    if (!request.isForMainFrame()) return false;
+                    if (onFramedPage(view)) {
+                        view.evaluateJavascript(LOAD_IN_FRAME_JS.replace("__URL__", JSONObject.quote(url.toString())), null);
+                        return true;
+                    }
+                }
+                return super.shouldOverrideUrlLoading(view, request);
+            }
+
             // The site answered with a server error (e.g. Cloudflare's 502 while the app container
             // restarts): show our own retrying page instead of leaving the user on a dead error page.
             @Override
@@ -214,6 +239,20 @@ public class MainActivity extends BridgeActivity {
     private boolean onTargetPage(WebView view) {
         String path = Uri.parse(String.valueOf(view.getUrl())).getPath();
         return target != null && path != null && path.startsWith("/" + target);
+    }
+
+    /** Sites shown in the app's frames: the church website and TEGI (same hosts as frame-src in the site's CSP). */
+    private static boolean isFramedSite(Uri url) {
+        String host = url.getHost();
+        return "https".equals(url.getScheme()) && ("avarewase.org".equals(host) || "www.avarewase.org".equals(host) || "tegi.avarewase.org".equals(host));
+    }
+
+    /** One of the app's framed-site pages is showing (About Church, Your Service Helper). */
+    private boolean onFramedPage(WebView view) {
+        Uri current = Uri.parse(String.valueOf(view.getUrl()));
+        String path = current.getPath();
+        return BASE_HOST.equals(current.getHost()) && path != null
+            && (path.startsWith("/about-church") || path.startsWith("/service-helper"));
     }
 
     private void hideSplash(WebView view) {

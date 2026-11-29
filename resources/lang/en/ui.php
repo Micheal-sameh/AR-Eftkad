@@ -269,9 +269,18 @@ return [
             'eyebrow' => 'Our church',
             'title' => 'About Church',
             'subtitle' => 'News and information about the church',
+            'share_text' => 'About our church',
+        ],
+        'service_helper' => [
+            'eyebrow' => 'Your service',
+            'title' => 'Your Service Helper',
+            'subtitle' => 'Courses and resources to help you serve',
+            'share_text' => 'Your Service Helper',
+        ],
+        // Controls shared by the pages that show another site in a frame (partials/framed-site).
+        'frame' => [
             'open' => 'Open site',
             'share' => 'Share',
-            'share_text' => 'About our church',
             'copied' => 'Link copied',
             'zoom_in' => 'Zoom in',
             'zoom_out' => 'Zoom out',

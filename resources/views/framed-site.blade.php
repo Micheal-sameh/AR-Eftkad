@@ -1,17 +1,27 @@
+{{--
+    A page that shows another website in a frame, with zoom, full-screen, open-site and share.
+    Used by several routes (routes/web.php), each passing:
+      $page      ui.fg.<page> text section (eyebrow, title, subtitle, share_text)
+      $activeNav nav key to highlight
+      $urlConfig config key holding the site's URL (its host must be allowed in frame-src, docker/nginx/default.conf)
+      $zoomKey   localStorage key remembering the zoom level on this device
+    The frame keeps id="cw-frame": the Android/iOS shells load the site's own links into it.
+--}}
 @extends('layouts.app')
 
 @php($uiSections = [])
+@php($siteUrl = config($urlConfig))
+@php($t = fn (string $key) => __("ui.fg.$page.$key"))
+@php($c = fn (string $key) => __("ui.fg.frame.$key"))
 
-@php($activeNav = 'about-church')
-
-@section('title', __('ui.fg.about_church.title') . ' - Eftkad')
+@section('title', $t('title') . ' - Eftkad')
 
 @section('content')
 <style>
     /* The page fits the screen exactly so only the embedded site scrolls (no page scroll around it). */
-    .about-church-page { box-sizing: border-box; display: flex; flex-direction: column; height: calc(100vh - 5rem); height: calc(100dvh - 5rem); }
-    .about-church-page .page-heading { flex: none; align-items: center; }
-    .about-church-page .page-heading > div:first-child { min-width: 0; }
+    .framed-page { box-sizing: border-box; display: flex; flex-direction: column; height: calc(100vh - 5rem); height: calc(100dvh - 5rem); }
+    .framed-page .page-heading { flex: none; align-items: center; }
+    .framed-page .page-heading > div:first-child { min-width: 0; }
     .cw-actions { display: flex; gap: .5rem; flex: none; }
     .cw-frame-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface-raised); }
     .cw-toolbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .4rem; border-bottom: 1px solid var(--border); background: var(--surface-soft); }
@@ -23,35 +33,35 @@
     .cw-zoom-level:hover { background: var(--surface-raised); }
     /* Zoom = render the frame larger/smaller than the box, then scale it back to fit (the site is cross-origin, so its own text can't be resized). */
     .cw-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
-    .about-church-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
+    .framed-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
     /* Full screen: cover the whole app, bars included. */
     .cw-frame-wrap.is-expanded { position: fixed; inset: 0; z-index: 100; border: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
     body.cw-no-scroll { overflow: hidden; }
-    @media (min-width: 821px) { .about-church-page { padding-bottom: 1.5rem; } }
+    @media (min-width: 821px) { .framed-page { padding-bottom: 1.5rem; } }
     @media (max-width: 820px) {
-        .about-church-page { height: calc(100vh - 4.3rem - env(safe-area-inset-top, 0px)); height: calc(100dvh - 4.3rem - env(safe-area-inset-top, 0px)); padding-top: 1rem; }
-        .about-church-page .page-heading { gap: .75rem; }
-        .about-church-page .page-heading p { display: none; }
-        .about-church-page .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .framed-page { height: calc(100vh - 4.3rem - env(safe-area-inset-top, 0px)); height: calc(100dvh - 4.3rem - env(safe-area-inset-top, 0px)); padding-top: 1rem; }
+        .framed-page .page-heading { gap: .75rem; }
+        .framed-page .page-heading p { display: none; }
+        .framed-page .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         /* Icon-only buttons on phones so the heading fits on one line. */
         .cw-actions .button { width: 2.7rem; padding: 0; }
         .cw-actions .button span { display: none; }
         .cw-frame-wrap { border-radius: .6rem; }
     }
 </style>
-<div class="page-content about-church-page">
+<div class="page-content framed-page">
     <div class="page-heading">
         <div>
-            <div class="eyebrow">{{ __('ui.fg.about_church.eyebrow') }}</div>
-            <div class="page-title">{{ __('ui.fg.about_church.title') }}</div>
-            <p>{{ __('ui.fg.about_church.subtitle') }}</p>
+            <div class="eyebrow">{{ $t('eyebrow') }}</div>
+            <div class="page-title">{{ $t('title') }}</div>
+            <p>{{ $t('subtitle') }}</p>
         </div>
         <div class="cw-actions">
-            <a class="button button-secondary" href="{{ config('services.about_church.url') }}" target="_blank" rel="noopener" aria-label="{{ __('ui.fg.about_church.open') }}">
-                <x-icon name="external" :size="16" /><span>{{ __('ui.fg.about_church.open') }}</span>
+            <a class="button button-secondary" href="{{ $siteUrl }}" target="_blank" rel="noopener" aria-label="{{ $c('open') }}">
+                <x-icon name="external" :size="16" /><span>{{ $c('open') }}</span>
             </a>
-            <button type="button" class="button button-primary" id="cw-share" aria-label="{{ __('ui.fg.about_church.share') }}">
-                <x-icon name="share" :size="16" /><span>{{ __('ui.fg.about_church.share') }}</span>
+            <button type="button" class="button button-primary" id="cw-share" aria-label="{{ $c('share') }}">
+                <x-icon name="share" :size="16" /><span>{{ $c('share') }}</span>
             </button>
         </div>
     </div>
@@ -59,14 +69,14 @@
     <div class="cw-frame-wrap" id="cw-wrap">
         <div class="cw-toolbar">
             <div class="cw-zoom" dir="ltr">
-                <button type="button" class="icon-button" id="cw-zoom-out" aria-label="{{ __('ui.fg.about_church.zoom_out') }}" title="{{ __('ui.fg.about_church.zoom_out') }}"><x-icon name="minus" :size="18" /></button>
-                <button type="button" class="cw-zoom-level" id="cw-zoom-level" aria-label="{{ __('ui.fg.about_church.zoom_reset') }}" title="{{ __('ui.fg.about_church.zoom_reset') }}">100%</button>
-                <button type="button" class="icon-button" id="cw-zoom-in" aria-label="{{ __('ui.fg.about_church.zoom_in') }}" title="{{ __('ui.fg.about_church.zoom_in') }}"><x-icon name="plus" :size="18" /></button>
+                <button type="button" class="icon-button" id="cw-zoom-out" aria-label="{{ $c('zoom_out') }}" title="{{ $c('zoom_out') }}"><x-icon name="minus" :size="18" /></button>
+                <button type="button" class="cw-zoom-level" id="cw-zoom-level" aria-label="{{ $c('zoom_reset') }}" title="{{ $c('zoom_reset') }}">100%</button>
+                <button type="button" class="icon-button" id="cw-zoom-in" aria-label="{{ $c('zoom_in') }}" title="{{ $c('zoom_in') }}"><x-icon name="plus" :size="18" /></button>
             </div>
-            <button type="button" class="icon-button" id="cw-expand" aria-label="{{ __('ui.fg.about_church.fullscreen') }}" title="{{ __('ui.fg.about_church.fullscreen') }}"><x-icon name="expand" :size="18" /></button>
+            <button type="button" class="icon-button" id="cw-expand" aria-label="{{ $c('fullscreen') }}" title="{{ $c('fullscreen') }}"><x-icon name="expand" :size="18" /></button>
         </div>
         <div class="cw-viewport">
-            <iframe class="about-church-frame" id="cw-frame" src="{{ config('services.about_church.url') }}" title="{{ __('ui.fg.about_church.title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe class="framed-frame" id="cw-frame" src="{{ $siteUrl }}" title="{{ $t('title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </div>
 </div>
@@ -74,24 +84,24 @@
 
 @section('scripts')
 <script>
-    // Share the church's public weekly page (works for people without an Eftkad account):
+    // Share the site's public page (works for people without an Eftkad account):
     // the phone's share menu when there is one, otherwise copy the link.
     document.getElementById('cw-share').addEventListener('click', async function () {
-        const url = {!! json_encode(config('services.about_church.url'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};
-        const text = {!! json_encode(__('ui.fg.about_church.share_text'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const url = {!! json_encode($siteUrl, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const text = {!! json_encode($t('share_text'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         try {
             if (navigator.share) { await navigator.share({ title: text, text: text, url: url }); return; }
             await navigator.clipboard.writeText(url);
-            Eftkad.toast({!! json_encode(__('ui.fg.about_church.copied'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!});
+            Eftkad.toast({!! json_encode($c('copied'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!});
         } catch (e) {}
     });
 
     // Zoom the embedded site in/out (remembered on this device) and a full-screen toggle.
     (function () {
         const $ = function (id) { return document.getElementById(id); };
-        const MIN = 50, MAX = 200, STEP = 10, KEY = 'eftkad_church_week_zoom';
+        const MIN = 50, MAX = 200, STEP = 10, KEY = {!! json_encode($zoomKey, JSON_HEX_TAG) !!};
         const ICONS = { expand: Eftkad.icon('expand', 18), shrink: Eftkad.icon('shrink', 18) };
-        const LABELS = {!! json_encode(['fullscreen' => __('ui.fg.about_church.fullscreen'), 'exit' => __('ui.fg.about_church.exit_fullscreen')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const LABELS = {!! json_encode(['fullscreen' => $c('fullscreen'), 'exit' => $c('exit_fullscreen')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         let zoom = 100;
         try { zoom = Math.min(MAX, Math.max(MIN, parseInt(localStorage.getItem(KEY), 10) || 100)); } catch (e) {}
 
