@@ -31,4 +31,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Page shown on /church-week (embedded, opened and shared). Its host must be
+    // allowed in frame-src of the CSP in docker/nginx/default.conf.
+    'church_week' => [
+        'url' => env('CHURCH_WEEK_URL', 'https://www.avarewase.org/eftekadnews/'),
+    ],
+
 ];

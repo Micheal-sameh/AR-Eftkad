@@ -47,7 +47,7 @@
             <p>{{ __('ui.fg.church_week.subtitle') }}</p>
         </div>
         <div class="cw-actions">
-            <a class="button button-secondary" href="https://www.avarewase.org/weekly/" target="_blank" rel="noopener" aria-label="{{ __('ui.fg.church_week.open') }}">
+            <a class="button button-secondary" href="{{ config('services.church_week.url') }}" target="_blank" rel="noopener" aria-label="{{ __('ui.fg.church_week.open') }}">
                 <x-icon name="external" :size="16" /><span>{{ __('ui.fg.church_week.open') }}</span>
             </a>
             <button type="button" class="button button-primary" id="cw-share" aria-label="{{ __('ui.fg.church_week.share') }}">
@@ -66,7 +66,7 @@
             <button type="button" class="icon-button" id="cw-expand" aria-label="{{ __('ui.fg.church_week.fullscreen') }}" title="{{ __('ui.fg.church_week.fullscreen') }}"><x-icon name="expand" :size="18" /></button>
         </div>
         <div class="cw-viewport">
-            <iframe class="church-week-frame" id="cw-frame" src="https://www.avarewase.org/weekly/" title="{{ __('ui.fg.church_week.title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe class="church-week-frame" id="cw-frame" src="{{ config('services.church_week.url') }}" title="{{ __('ui.fg.church_week.title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </div>
 </div>
@@ -77,7 +77,7 @@
     // Share the church's public weekly page (works for people without an Eftkad account):
     // the phone's share menu when there is one, otherwise copy the link.
     document.getElementById('cw-share').addEventListener('click', async function () {
-        const url = 'https://www.avarewase.org/weekly/';
+        const url = {!! json_encode(config('services.church_week.url'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         const text = {!! json_encode(__('ui.fg.church_week.share_text'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         try {
             if (navigator.share) { await navigator.share({ title: text, text: text, url: url }); return; }
