@@ -40,7 +40,7 @@ return [
     // Page shown on /service-helper (TEGI). Must be https: browsers refuse an http site inside the
     // https app (mixed content). Its host must be allowed in frame-src too.
     'service_helper' => [
-        'url' => env('SERVICE_HELPER_URL', 'http://tegi.avarewase.org'),
+        'url' => env('SERVICE_HELPER_URL', 'https://tegi.avarewase.org'),
     ],
 
 ];

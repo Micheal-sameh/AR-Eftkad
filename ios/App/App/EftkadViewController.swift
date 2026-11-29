@@ -370,9 +370,6 @@ class EftkadViewController: CAPBridgeViewController {
     }
 }
 
-/// Holds the controller weakly: WKUserContentController keeps its handlers alive for as long as the
-/// web view exists, which would otherwise be a retain cycle.
-@MainActor
 /// Keeps the church website's own links inside the About Church page's frame (see MainActivity.java).
 /// Capacitor already lets a link navigate the frame itself, but one that opens a new window or replaces
 /// the page (target=_blank/_top, window.open) would be sent to Safari; while the About Church page is
@@ -404,6 +401,9 @@ final class ChurchFramePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+/// Holds the controller weakly: WKUserContentController keeps its handlers alive for as long as the
+/// web view exists, which would otherwise be a retain cycle.
+@MainActor
 private final class ScriptMessageProxy: NSObject, WKScriptMessageHandler {
     weak var owner: EftkadViewController?
 
