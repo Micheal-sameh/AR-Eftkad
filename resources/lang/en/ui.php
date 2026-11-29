@@ -265,13 +265,13 @@ return [
             'version' => 'App version',
             'error' => 'Could not load your details.',
         ],
-        'church_week' => [
-            'eyebrow' => 'This week',
-            'title' => 'Church Week',
-            'subtitle' => "The church's weekly schedule and news",
+        'about_church' => [
+            'eyebrow' => 'Our church',
+            'title' => 'About Church',
+            'subtitle' => 'News and information about the church',
             'open' => 'Open site',
             'share' => 'Share',
-            'share_text' => "This week's church schedule",
+            'share_text' => 'About our church',
             'copied' => 'Link copied',
             'zoom_in' => 'Zoom in',
             'zoom_out' => 'Zoom out',

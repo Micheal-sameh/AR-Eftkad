@@ -2,16 +2,16 @@
 
 @php($uiSections = [])
 
-@php($activeNav = 'church-week')
+@php($activeNav = 'about-church')
 
-@section('title', __('ui.fg.church_week.title') . ' - Eftkad')
+@section('title', __('ui.fg.about_church.title') . ' - Eftkad')
 
 @section('content')
 <style>
     /* The page fits the screen exactly so only the embedded site scrolls (no page scroll around it). */
-    .church-week-page { box-sizing: border-box; display: flex; flex-direction: column; height: calc(100vh - 5rem); height: calc(100dvh - 5rem); }
-    .church-week-page .page-heading { flex: none; align-items: center; }
-    .church-week-page .page-heading > div:first-child { min-width: 0; }
+    .about-church-page { box-sizing: border-box; display: flex; flex-direction: column; height: calc(100vh - 5rem); height: calc(100dvh - 5rem); }
+    .about-church-page .page-heading { flex: none; align-items: center; }
+    .about-church-page .page-heading > div:first-child { min-width: 0; }
     .cw-actions { display: flex; gap: .5rem; flex: none; }
     .cw-frame-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface-raised); }
     .cw-toolbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .4rem; border-bottom: 1px solid var(--border); background: var(--surface-soft); }
@@ -23,35 +23,35 @@
     .cw-zoom-level:hover { background: var(--surface-raised); }
     /* Zoom = render the frame larger/smaller than the box, then scale it back to fit (the site is cross-origin, so its own text can't be resized). */
     .cw-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
-    .church-week-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
+    .about-church-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
     /* Full screen: cover the whole app, bars included. */
     .cw-frame-wrap.is-expanded { position: fixed; inset: 0; z-index: 100; border: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
     body.cw-no-scroll { overflow: hidden; }
-    @media (min-width: 821px) { .church-week-page { padding-bottom: 1.5rem; } }
+    @media (min-width: 821px) { .about-church-page { padding-bottom: 1.5rem; } }
     @media (max-width: 820px) {
-        .church-week-page { height: calc(100vh - 4.3rem - env(safe-area-inset-top, 0px)); height: calc(100dvh - 4.3rem - env(safe-area-inset-top, 0px)); padding-top: 1rem; }
-        .church-week-page .page-heading { gap: .75rem; }
-        .church-week-page .page-heading p { display: none; }
-        .church-week-page .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .about-church-page { height: calc(100vh - 4.3rem - env(safe-area-inset-top, 0px)); height: calc(100dvh - 4.3rem - env(safe-area-inset-top, 0px)); padding-top: 1rem; }
+        .about-church-page .page-heading { gap: .75rem; }
+        .about-church-page .page-heading p { display: none; }
+        .about-church-page .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         /* Icon-only buttons on phones so the heading fits on one line. */
         .cw-actions .button { width: 2.7rem; padding: 0; }
         .cw-actions .button span { display: none; }
         .cw-frame-wrap { border-radius: .6rem; }
     }
 </style>
-<div class="page-content church-week-page">
+<div class="page-content about-church-page">
     <div class="page-heading">
         <div>
-            <div class="eyebrow">{{ __('ui.fg.church_week.eyebrow') }}</div>
-            <div class="page-title">{{ __('ui.fg.church_week.title') }}</div>
-            <p>{{ __('ui.fg.church_week.subtitle') }}</p>
+            <div class="eyebrow">{{ __('ui.fg.about_church.eyebrow') }}</div>
+            <div class="page-title">{{ __('ui.fg.about_church.title') }}</div>
+            <p>{{ __('ui.fg.about_church.subtitle') }}</p>
         </div>
         <div class="cw-actions">
-            <a class="button button-secondary" href="{{ config('services.church_week.url') }}" target="_blank" rel="noopener" aria-label="{{ __('ui.fg.church_week.open') }}">
-                <x-icon name="external" :size="16" /><span>{{ __('ui.fg.church_week.open') }}</span>
+            <a class="button button-secondary" href="{{ config('services.about_church.url') }}" target="_blank" rel="noopener" aria-label="{{ __('ui.fg.about_church.open') }}">
+                <x-icon name="external" :size="16" /><span>{{ __('ui.fg.about_church.open') }}</span>
             </a>
-            <button type="button" class="button button-primary" id="cw-share" aria-label="{{ __('ui.fg.church_week.share') }}">
-                <x-icon name="share" :size="16" /><span>{{ __('ui.fg.church_week.share') }}</span>
+            <button type="button" class="button button-primary" id="cw-share" aria-label="{{ __('ui.fg.about_church.share') }}">
+                <x-icon name="share" :size="16" /><span>{{ __('ui.fg.about_church.share') }}</span>
             </button>
         </div>
     </div>
@@ -59,14 +59,14 @@
     <div class="cw-frame-wrap" id="cw-wrap">
         <div class="cw-toolbar">
             <div class="cw-zoom" dir="ltr">
-                <button type="button" class="icon-button" id="cw-zoom-out" aria-label="{{ __('ui.fg.church_week.zoom_out') }}" title="{{ __('ui.fg.church_week.zoom_out') }}"><x-icon name="minus" :size="18" /></button>
-                <button type="button" class="cw-zoom-level" id="cw-zoom-level" aria-label="{{ __('ui.fg.church_week.zoom_reset') }}" title="{{ __('ui.fg.church_week.zoom_reset') }}">100%</button>
-                <button type="button" class="icon-button" id="cw-zoom-in" aria-label="{{ __('ui.fg.church_week.zoom_in') }}" title="{{ __('ui.fg.church_week.zoom_in') }}"><x-icon name="plus" :size="18" /></button>
+                <button type="button" class="icon-button" id="cw-zoom-out" aria-label="{{ __('ui.fg.about_church.zoom_out') }}" title="{{ __('ui.fg.about_church.zoom_out') }}"><x-icon name="minus" :size="18" /></button>
+                <button type="button" class="cw-zoom-level" id="cw-zoom-level" aria-label="{{ __('ui.fg.about_church.zoom_reset') }}" title="{{ __('ui.fg.about_church.zoom_reset') }}">100%</button>
+                <button type="button" class="icon-button" id="cw-zoom-in" aria-label="{{ __('ui.fg.about_church.zoom_in') }}" title="{{ __('ui.fg.about_church.zoom_in') }}"><x-icon name="plus" :size="18" /></button>
             </div>
-            <button type="button" class="icon-button" id="cw-expand" aria-label="{{ __('ui.fg.church_week.fullscreen') }}" title="{{ __('ui.fg.church_week.fullscreen') }}"><x-icon name="expand" :size="18" /></button>
+            <button type="button" class="icon-button" id="cw-expand" aria-label="{{ __('ui.fg.about_church.fullscreen') }}" title="{{ __('ui.fg.about_church.fullscreen') }}"><x-icon name="expand" :size="18" /></button>
         </div>
         <div class="cw-viewport">
-            <iframe class="church-week-frame" id="cw-frame" src="{{ config('services.church_week.url') }}" title="{{ __('ui.fg.church_week.title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe class="about-church-frame" id="cw-frame" src="{{ config('services.about_church.url') }}" title="{{ __('ui.fg.about_church.title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </div>
 </div>
@@ -77,12 +77,12 @@
     // Share the church's public weekly page (works for people without an Eftkad account):
     // the phone's share menu when there is one, otherwise copy the link.
     document.getElementById('cw-share').addEventListener('click', async function () {
-        const url = {!! json_encode(config('services.church_week.url'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};
-        const text = {!! json_encode(__('ui.fg.church_week.share_text'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const url = {!! json_encode(config('services.about_church.url'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const text = {!! json_encode(__('ui.fg.about_church.share_text'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         try {
             if (navigator.share) { await navigator.share({ title: text, text: text, url: url }); return; }
             await navigator.clipboard.writeText(url);
-            Eftkad.toast({!! json_encode(__('ui.fg.church_week.copied'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!});
+            Eftkad.toast({!! json_encode(__('ui.fg.about_church.copied'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!});
         } catch (e) {}
     });
 
@@ -91,7 +91,7 @@
         const $ = function (id) { return document.getElementById(id); };
         const MIN = 50, MAX = 200, STEP = 10, KEY = 'eftkad_church_week_zoom';
         const ICONS = { expand: Eftkad.icon('expand', 18), shrink: Eftkad.icon('shrink', 18) };
-        const LABELS = {!! json_encode(['fullscreen' => __('ui.fg.church_week.fullscreen'), 'exit' => __('ui.fg.church_week.exit_fullscreen')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const LABELS = {!! json_encode(['fullscreen' => __('ui.fg.about_church.fullscreen'), 'exit' => __('ui.fg.about_church.exit_fullscreen')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         let zoom = 100;
         try { zoom = Math.min(MAX, Math.max(MIN, parseInt(localStorage.getItem(KEY), 10) || 100)); } catch (e) {}
 
