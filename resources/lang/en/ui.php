@@ -318,6 +318,7 @@ return [
             'new_visit' => 'New visit',
             'directory' => 'Directory',
             'users' => 'Users',
+            'more' => 'More',
             'sign_out' => 'Sign out',
         ],
         'install' => [

@@ -13,12 +13,15 @@
     ['key' => 'visits', 'href' => '/visits/all', 'icon' => 'calendar', 'label' => __('ui.fg.nav.visits')],
     ['key' => 'create', 'href' => '/visits/create', 'icon' => 'plus', 'label' => __('ui.fg.nav.new_visit')],
     ['key' => 'directory', 'href' => '/directory', 'icon' => 'book', 'label' => __('ui.fg.nav.directory')],
-    ['key' => 'users', 'href' => '/users', 'icon' => 'users', 'label' => __('ui.fg.nav.users'), 'managers' => true],
-    ['key' => 'about-church', 'href' => '/about-church', 'icon' => 'cross', 'label' => __('ui.fg.about_church.title'), 'sidebar_only' => true],
-    ['key' => 'about', 'href' => '/about', 'icon' => 'info', 'label' => __('ui.fg.about.title'), 'sidebar_only' => true],
+    ['key' => 'users', 'href' => '/users', 'icon' => 'users', 'label' => __('ui.fg.nav.users'), 'managers' => true, 'in_more' => true],
+    ['key' => 'about-church', 'href' => '/about-church', 'icon' => 'cross', 'label' => __('ui.fg.about_church.title'), 'in_more' => true],
+    ['key' => 'about', 'href' => '/about', 'icon' => 'info', 'label' => __('ui.fg.about.title'), 'in_more' => true],
 ])
-{{-- Phone bottom bar: Home sits in the middle (Visits and New on one side, Directory and the rest on the other). --}}
-@php($bottomNav = collect($nav)->reject(fn ($item) => ! empty($item['sidebar_only']))->sortBy(fn ($item) => ['visits' => 0, 'create' => 1, 'home' => 2, 'directory' => 3, 'users' => 4][$item['key']])->values()->all())
+{{-- Phone bottom bar: Home sits in the middle (Visits and New on one side, Directory and More on the other).
+     Everything else lives in the More sheet; the desktop sidebar still lists every link. --}}
+@php($bottomNav = collect($nav)->reject(fn ($item) => ! empty($item['in_more']))->sortBy(fn ($item) => ['visits' => 0, 'create' => 1, 'home' => 2, 'directory' => 3][$item['key']])->values()->all())
+@php($moreNav = collect($nav)->filter(fn ($item) => ! empty($item['in_more']))->values()->all())
+@php($moreActive = collect($moreNav)->contains(fn ($item) => ($activeNav ?? '') === $item['key']))
 
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -61,6 +64,10 @@
                 <strong>{{ __('ui.fg.welcome') }}</strong>
             </div>
             <div class="topbar-actions">
+                {{-- Local development only: rendered server-side behind the gate, never just hidden with CSS. --}}
+                @if (config('app.dev_switcher') && app()->isLocal())
+                    @include('partials.dev-switcher')
+                @endif
                 {{-- Phones only, while the app isn't installed (see setupInstallButton). --}}
                 <button type="button" class="icon-button install-button hidden" id="install-button" aria-label="{{ __('ui.fg.install.title') }}" title="{{ __('ui.fg.install.title') }}"><x-icon name="download" /></button>
                 <button type="button" class="icon-button font-size-button" data-font-toggle aria-label="{{ __('ui.fg.font_size') }}" title="{{ __('ui.fg.font_size') }}">Aa</button>
@@ -75,8 +82,6 @@
                     </button>
                     <div class="menu-pop hidden" id="profile-pop" role="menu">
                         <a href="/profile" role="menuitem"><x-icon name="user" :size="18" /><span>{{ __('ui.fg.profile.title') }}</span></a>
-                        <a href="/about-church" role="menuitem"><x-icon name="cross" :size="18" /><span>{{ __('ui.fg.about_church.title') }}</span></a>
-                        <a href="/about" role="menuitem"><x-icon name="info" :size="18" /><span>{{ __('ui.fg.about.title') }}</span></a>
                         <button type="button" role="menuitem" class="danger" data-signout><x-icon name="logout" :size="18" /><span>{{ __('ui.fg.nav.sign_out') }}</span></button>
                     </div>
                 </div>
@@ -106,7 +111,33 @@
                 <small>{{ $item['label'] }}</small>
             </a>
         @endforeach
+        <button type="button" class="more-tab {{ $moreActive ? 'active' : '' }}" id="more-toggle" aria-haspopup="dialog" aria-controls="more-sheet" aria-expanded="false" @if($moreActive) aria-current="page" @endif>
+            <span class="bottom-icon"><x-icon name="menu" /></span>
+            <small>{{ __('ui.fg.nav.more') }}</small>
+        </button>
     </nav>
+</div>
+
+{{-- Phone "More" sheet: the pages that don't fit in the bottom bar. --}}
+<div class="sheet-wrap" id="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+    <div class="sheet-backdrop" data-more-close></div>
+    <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="section-header">
+            <div class="section-title" id="more-title">{{ __('ui.fg.nav.more') }}</div>
+            <button type="button" class="icon-button" data-more-close aria-label="Close"><x-icon name="close" /></button>
+        </div>
+        <nav class="more-links">
+            @foreach ($moreNav as $item)
+                @php($active = ($activeNav ?? '') === $item['key'])
+                <a href="{{ $item['href'] }}" data-nav-key="{{ $item['key'] }}" class="{{ $active ? 'active' : '' }} {{ ! empty($item['managers']) ? 'hidden' : '' }}" @if(! empty($item['managers'])) data-managers-only @endif @if($active) aria-current="page" @endif>
+                    <span class="more-icon"><x-icon :name="$item['icon']" :size="20" /></span>
+                    <span>{{ $item['label'] }}</span>
+                    <x-icon name="chevron" :size="16" />
+                </a>
+            @endforeach
+        </nav>
+    </div>
 </div>
 
 <div id="toast-root"></div>
@@ -182,6 +213,19 @@
         profilePop.addEventListener('click', function () { setProfileMenu(false); });
         document.addEventListener('click', function () { setProfileMenu(false); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setProfileMenu(false); });
+
+        // Bottom bar "More": a sheet with the pages that don't fit in the bar.
+        var moreToggle = document.getElementById('more-toggle');
+        var moreSheet = document.getElementById('more-sheet');
+        function setMoreSheet(open) {
+            moreSheet.classList.toggle('open', open);
+            moreToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        moreToggle.addEventListener('click', function () { setMoreSheet(!moreSheet.classList.contains('open')); });
+        moreSheet.querySelectorAll('[data-more-close]').forEach(function (el) {
+            el.addEventListener('click', function () { setMoreSheet(false); });
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMoreSheet(false); });
 
         // Badge on the Home tab: how many visits are new for me (assigned or shared, not opened yet).
         Eftkad.homeData().then(function (res) {

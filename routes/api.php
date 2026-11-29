@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DevSwitcherController;
 use App\Http\Controllers\Api\EftkadController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\UserController;
@@ -38,6 +39,12 @@ Route::group(['prefix' => 'auth'], function () {
 
     if (config('app.dev_login')) {
         Route::post('dev-login', [AuthController::class, 'devLogin'])->middleware('throttle:10,1');
+    }
+
+    // Navbar DEV user switcher: local development only (the controller re-checks too).
+    if (config('app.dev_switcher')) {
+        Route::get('dev-switcher/users', [DevSwitcherController::class, 'users']);
+        Route::post('dev-switcher/switch', [DevSwitcherController::class, 'switch']);
     }
 });
 Route::group(['middleware' => 'auth.sso_or_sanctum'], function () {

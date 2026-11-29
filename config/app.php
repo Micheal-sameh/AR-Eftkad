@@ -53,6 +53,11 @@ return [
 
     'dev_login' => (bool) env('DEV_LOGIN', false) && env('APP_ENV', 'production') !== 'production',
 
+    // Navbar "DEV" user switcher: sign in as any user with no password. Stricter than dev_login:
+    // needs DEV_LOGIN=true AND APP_ENV=local exactly (off on staging too). DevSwitcherController
+    // re-checks this at request time, so a stale route cache can't expose it either.
+    'dev_switcher' => (bool) env('DEV_LOGIN', false) && env('APP_ENV', 'production') === 'local',
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
