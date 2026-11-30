@@ -12,6 +12,7 @@ use App\Http\Requests\UpdateUserTypeRequest;
 use App\Http\Resources\UserResource;
 use App\Services\UserService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends BaseController
 {
@@ -34,8 +35,15 @@ class UserController extends BaseController
 
     public function index(Request $request)
     {
-        $search = $request->validate(['q' => 'nullable|string|max:100'])['q'] ?? null;
-        $data = $this->userService->index($search);
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'role' => ['nullable', Rule::in([UserRole::OWNER, UserRole::SUPERADMIN, UserRole::ADMIN, UserRole::USER])],
+            // "none": users whose type hasn't been set yet.
+            'type' => ['nullable', Rule::in([(string) UserType::FATHER, (string) UserType::SERVANT, 'none'])],
+            // "active": has signed in with SSO; "invited": added by an admin, not signed in yet.
+            'status' => ['nullable', Rule::in(['active', 'invited'])],
+        ]);
+        $data = $this->userService->index($filters);
 
         return $this->respondResource(UserResource::collection($data['users']),
             additional_data: [

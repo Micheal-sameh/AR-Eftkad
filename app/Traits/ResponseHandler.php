@@ -75,8 +75,6 @@ trait ResponseHandler
     {
         $message ?? trans('messages.success');
 
-        DB::commit();
-
         return optional($resource)->additional([
             'status_code'     => $this->statusCode,
             'message'         => $message,

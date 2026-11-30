@@ -20,10 +20,53 @@
         </button>
     </div>
 
-    <div class="search-bar">
-        <x-icon name="search" :size="19" />
-        <input id="users-search" aria-label="{{ __('ui.fg.users.search') }}" placeholder="{{ __('ui.fg.users.search') }}" />
-        <kbd>⌘ K</kbd>
+    <div class="toolbar">
+        <div class="search-bar">
+            <x-icon name="search" :size="19" />
+            <input id="users-search" aria-label="{{ __('ui.fg.users.search') }}" placeholder="{{ __('ui.fg.users.search') }}" />
+            <kbd>⌘ K</kbd>
+        </div>
+        <button type="button" class="button button-secondary" id="open-filters">
+            <x-icon name="filter" :size="18" />
+            <span>{{ __('ui.fg.users.filters') }}</span>
+            <span class="filter-count hidden" id="filter-count">0</span>
+        </button>
+    </div>
+
+    <div class="sheet-wrap" id="filter-sheet">
+        <div class="sheet-backdrop" id="filter-backdrop"></div>
+        <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="section-header">
+                <div class="section-title">{{ __('ui.fg.users.filters') }}</div>
+                <button type="button" class="icon-button" id="close-filters" aria-label="Close"><x-icon name="close" /></button>
+            </div>
+            <div class="sheet-fields">
+                <label class="field">
+                    <span class="field-label">{{ __('ui.fg.users.role') }}</span>
+                    <span class="input-shell"><select id="filter-role"><option value="">{{ __('ui.fg.users.filter_role_all') }}</option></select><x-icon name="chevron" :size="16" /></span>
+                </label>
+                <label class="field">
+                    <span class="field-label">{{ __('ui.fg.users.type') }}</span>
+                    <span class="input-shell"><select id="filter-type"><option value="">{{ __('ui.fg.users.filter_type_all') }}</option></select><x-icon name="chevron" :size="16" /></span>
+                </label>
+                <label class="field">
+                    <span class="field-label">{{ __('ui.fg.users.status') }}</span>
+                    <span class="input-shell">
+                        <select id="filter-status">
+                            <option value="">{{ __('ui.fg.users.filter_status_all') }}</option>
+                            <option value="active">{{ __('ui.fg.users.status_active') }}</option>
+                            <option value="invited">{{ __('ui.fg.users.status_invited') }}</option>
+                        </select>
+                        <x-icon name="chevron" :size="16" />
+                    </span>
+                </label>
+            </div>
+            <div class="sheet-actions">
+                <button type="button" class="button button-ghost" id="clear-filters"><span>{{ __('ui.fg.users.clear') }}</span></button>
+                <button type="button" class="button button-primary" id="apply-filters"><span>{{ __('ui.fg.users.apply') }}</span></button>
+            </div>
+        </div>
     </div>
 
     <div id="users-loading" aria-label="Loading" style="display:grid;gap:.6rem">@include('partials.skeleton-people', ['count' => 6])</div>
@@ -201,6 +244,7 @@
         const params = new URLSearchParams({ page: page });
         const q = $('users-search').value.trim();
         if (q) params.set('q', q);
+        Object.keys(applied).forEach(function (k) { if (applied[k]) params.set(k, applied[k]); });
         const res = await Eftkad.api('/users?' + params.toString());
 
         if (seq !== loadSeq) return;
@@ -218,6 +262,49 @@
         allUsers = res.data.data || [];
         renderList();
         renderPagination();
+    }
+
+    // Filters chosen in the sheet; only sent once "Apply" is pressed.
+    const applied = { role: '', type: '', status: '' };
+
+    function setSheet(open) { $('filter-sheet').classList.toggle('open', open); }
+
+    function updateFilterBadge() {
+        const n = Object.keys(applied).filter(function (k) { return applied[k]; }).length;
+        $('filter-count').textContent = n;
+        $('filter-count').classList.toggle('hidden', n === 0);
+    }
+
+    // The sheet's selects show what is applied each time it opens (unapplied picks are dropped).
+    function openFilters() {
+        $('filter-role').value = applied.role;
+        $('filter-type').value = applied.type;
+        $('filter-status').value = applied.status;
+        setSheet(true);
+    }
+
+    function applyFilters() {
+        applied.role = $('filter-role').value;
+        applied.type = $('filter-type').value;
+        applied.status = $('filter-status').value;
+        updateFilterBadge();
+        setSheet(false);
+        loadUsers(1);
+    }
+
+    function clearFilters() {
+        applied.role = applied.type = applied.status = '';
+        updateFilterBadge();
+        setSheet(false);
+        loadUsers(1);
+    }
+
+    function fillFilterOptions() {
+        const roleAll = $('filter-role').options[0].outerHTML;
+        $('filter-role').innerHTML = roleAll + optionsHtml(enums.user_role, applied.role);
+        const typeAll = $('filter-type').options[0].outerHTML;
+        $('filter-type').innerHTML = typeAll + optionsHtml(enums.user_type, applied.type) +
+            '<option value="none">' + Eftkad.esc(UI_TEXT.users.pending_type) + '</option>';
     }
 
     function onSearchInput() {
@@ -403,8 +490,14 @@
         loadUsers();
         Eftkad.cachedApi('/settings/enums').then(function (res) {
             if (res.ok && res.data) enums = res.data.data || {};
+            fillFilterOptions();
         });
         $('users-search').addEventListener('input', onSearchInput);
+        $('open-filters').addEventListener('click', openFilters);
+        $('close-filters').addEventListener('click', function () { setSheet(false); });
+        $('filter-backdrop').addEventListener('click', function () { setSheet(false); });
+        $('apply-filters').addEventListener('click', applyFilters);
+        $('clear-filters').addEventListener('click', clearFilters);
         $('users-pagination').addEventListener('click', function (e) {
             const b = e.target.closest('[data-page]');
             if (!b || b.disabled) return;

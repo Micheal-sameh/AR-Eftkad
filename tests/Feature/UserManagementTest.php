@@ -201,4 +201,54 @@ class UserManagementTest extends TestCase
         $this->postJson('/api/users', ['name' => 'Again', 'membership_code' => 'SRV1', 'type' => UserType::SERVANT], $this->as($admin))
             ->assertUnprocessable()->assertJsonValidationErrors('membership_code');
     }
+
+    // ---- list filters ----
+
+    private function listedCodes(User $actor, string $query): array
+    {
+        $res = $this->getJson('/api/users?'.$query, $this->as($actor))->assertOk();
+
+        return collect($res->json('data'))->pluck('membership_code')->sort()->values()->all();
+    }
+
+    public function test_users_list_filters_by_role(): void
+    {
+        $owner = $this->makeUser('OWN1', UserType::FATHER, UserRole::OWNER);
+        $this->makeUser('ADM1', UserType::SERVANT, UserRole::ADMIN);
+        $this->makeUser('SRV1');
+
+        $this->assertSame(['ADM1'], $this->listedCodes($owner, 'role=admin'));
+        $this->assertSame(['SRV1'], $this->listedCodes($owner, 'role=user'));
+    }
+
+    public function test_users_list_filters_by_type_including_not_set(): void
+    {
+        $owner = $this->makeUser('OWN1', UserType::FATHER, UserRole::OWNER);
+        $this->makeUser('SRV1');
+        $this->makeUser('PND1', null);
+
+        $this->assertSame(['SRV1'], $this->listedCodes($owner, 'type='.UserType::SERVANT));
+        $this->assertSame(['OWN1'], $this->listedCodes($owner, 'type='.UserType::FATHER));
+        $this->assertSame(['PND1'], $this->listedCodes($owner, 'type=none'));
+    }
+
+    public function test_users_list_filters_by_sign_in_status_and_combines_filters(): void
+    {
+        $owner = $this->makeUser('OWN1', UserType::FATHER, UserRole::OWNER);
+        $signedIn = $this->makeUser('SRV1');
+        $signedIn->forceFill(['avarewase_sub' => 'sub-1'])->save();
+        $this->makeUser('SRV2');
+
+        $this->assertSame(['SRV1'], $this->listedCodes($owner, 'status=active'));
+        $this->assertSame(['OWN1', 'SRV2'], $this->listedCodes($owner, 'status=invited'));
+        $this->assertSame(['SRV2'], $this->listedCodes($owner, 'status=invited&role=user&type='.UserType::SERVANT));
+    }
+
+    public function test_users_list_rejects_unknown_filter_values(): void
+    {
+        $owner = $this->makeUser('OWN1', UserType::FATHER, UserRole::OWNER);
+
+        $this->getJson('/api/users?role=god&type=9&status=gone', $this->as($owner))
+            ->assertUnprocessable()->assertJsonValidationErrors(['role', 'type', 'status']);
+    }
 }
