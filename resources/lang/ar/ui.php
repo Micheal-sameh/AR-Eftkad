@@ -274,9 +274,9 @@ return [
         ],
         'service_helper' => [
             'eyebrow' => 'خدمتك',
-            'title' => 'مساعد خدمتك',
+            'title' => 'مساعدك في افتقادك',
             'subtitle' => 'دورات وموارد تساعدك في خدمتك',
-            'share_text' => 'مساعد خدمتك',
+            'share_text' => 'مساعدك في افتقادك',
         ],
         // Controls shared by the pages that show another site in a frame (partials/framed-site).
         'frame' => [
