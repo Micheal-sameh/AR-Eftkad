@@ -9,10 +9,10 @@ class FramedSitePagesTest extends TestCase
 {
     public function test_service_helper_frames_the_configured_site(): void
     {
-        config(['services.service_helper.url' => 'https://tegi.avarewase.org']);
+        config(['services.service_helper.url' => 'https://www.avarewase.org/eftekadguide']);
 
         $this->get('/service-helper')->assertOk()
-            ->assertSee('id="cw-frame" src="https://tegi.avarewase.org"', false)
+            ->assertSee('id="cw-frame" src="https://www.avarewase.org/eftekadguide"', false)
             ->assertSee(__('ui.fg.service_helper.title'))
             ->assertSee('eftkad_service_helper_zoom', false);
     }

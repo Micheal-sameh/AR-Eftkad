@@ -241,10 +241,10 @@ public class MainActivity extends BridgeActivity {
         return target != null && path != null && path.startsWith("/" + target);
     }
 
-    /** Sites shown in the app's frames: the church website and TEGI (same hosts as frame-src in the site's CSP). */
+    /** Sites shown in the app's frames: the church website (same hosts as frame-src in the site's CSP). */
     private static boolean isFramedSite(Uri url) {
         String host = url.getHost();
-        return "https".equals(url.getScheme()) && ("avarewase.org".equals(host) || "www.avarewase.org".equals(host) || "tegi.avarewase.org".equals(host));
+        return "https".equals(url.getScheme()) && ("avarewase.org".equals(host) || "www.avarewase.org".equals(host));
     }
 
     /** One of the app's framed-site pages is showing (About Church, Your Service Helper). */

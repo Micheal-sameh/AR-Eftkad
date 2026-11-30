@@ -381,7 +381,7 @@ final class ChurchFramePlugin: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = []
 
     /// Same hosts as frame-src in the site's CSP.
-    private static let framedHosts: Set<String> = ["avarewase.org", "www.avarewase.org", "tegi.avarewase.org"]
+    private static let framedHosts: Set<String> = ["avarewase.org", "www.avarewase.org"]
 
     override func shouldOverrideLoad(_ navigationAction: WKNavigationAction) -> NSNumber? {
         guard let url = navigationAction.request.url, url.scheme == "https",
