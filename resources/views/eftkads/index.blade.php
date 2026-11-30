@@ -121,6 +121,8 @@
     let currentPage = 1;
     let lastPage = 1;
     let totalVisits = null;
+    let followUpVisits = null;
+    let monthVisits = null;
     let loadSeq = 0;
     let filtersReady = Promise.resolve();
     let applied = { father: '', servant: '', type: '', date_from: '', date_to: '' };
@@ -136,11 +138,6 @@
     function personName(code) {
         if (!code) return UI_TEXT.common.dash;
         return memberNames[code] || code;
-    }
-
-    function needsFollowUp(v) {
-        return (v.need_eftkad_by_father && v.need_eftkad_by_father.value === 1)
-            || v.need_eftkad_from_meeting === '1' || v.need_eftkad_from_meeting === 1;
     }
 
     function renderCard(v) {
@@ -186,7 +183,8 @@
         $('visits-empty').classList.toggle('hidden', allVisits.length > 0 || !loaded);
         renderPagination();
         $('stat-total').textContent = totalVisits === null ? '—' : totalVisits;
-        $('stat-followup').textContent = allVisits.filter(needsFollowUp).length;
+        $('stat-month').textContent = monthVisits === null ? '—' : monthVisits;
+        $('stat-followup').textContent = followUpVisits === null ? '—' : followUpVisits;
     }
 
     let loaded = false;
@@ -250,16 +248,13 @@
         lastPage = meta.last_page || currentPage;
         totalVisits = meta.total !== undefined ? meta.total
             : ((res.data.additional_data || {}).eftkads_count !== undefined ? res.data.additional_data.eftkads_count : allVisits.length + items.length);
+        // Counted server-side over every page, with the same filters as the list.
+        const extra = res.data.additional_data || {};
+        followUpVisits = extra.follow_up_count !== undefined ? extra.follow_up_count : null;
+        monthVisits = extra.this_month_count !== undefined ? extra.this_month_count : null;
         allVisits = items;
         loaded = true;
         render();
-    }
-
-    async function loadMonthStat() {
-        const now = new Date();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const res = await Eftkad.api('/eftkads?per_page=1&date=' + mm + '-' + now.getFullYear());
-        if (res.ok && res.data && res.data.meta) $('stat-month').textContent = res.data.meta.total;
     }
 
     async function loadFilters() {
@@ -303,7 +298,6 @@
         filtersReady = loadFilters().catch(function () {});
         loadVisits(1);
         loadEnums();
-        loadMonthStat();
 
         // The share button sits inside the card link: open the popup instead of the visit.
         $('visits-grid').addEventListener('click', function (ev) {

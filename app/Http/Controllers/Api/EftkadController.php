@@ -59,6 +59,8 @@ class EftkadController extends BaseController
         return $this->respondResource(EftkadResource::collection($data['eftkads']),
             additional_data: [
                 'eftkads_count' => $data['eftkads_count'],
+                'follow_up_count' => $data['follow_up_count'],
+                'this_month_count' => $data['this_month_count'],
             ]);
     }
 

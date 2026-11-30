@@ -17,7 +17,8 @@ class EftkadService
     {
         $eftkads = $this->eftkadRepository->index($filters, $perPage, $viewer);
 
-        return ['eftkads' => $eftkads, 'eftkads_count' => $eftkads->total()];
+        return ['eftkads' => $eftkads, 'eftkads_count' => $eftkads->total()]
+            + $this->eftkadRepository->stats($filters, $viewer);
     }
 
     public function show($id, ?User $viewer = null)

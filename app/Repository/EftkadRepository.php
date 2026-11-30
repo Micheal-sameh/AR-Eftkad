@@ -26,16 +26,44 @@ class EftkadRepository
     {
         $perPage = max(1, min($perPage, self::MAX_PER_PAGE));
 
+        return $this->filtered($filters, $viewer)
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
+    /**
+     * Counts over every visit matching the filters (not just one page): how many need follow-up
+     * and how many fall in the current calendar month.
+     *
+     * @return array{follow_up_count: int, this_month_count: int}
+     */
+    public function stats(array $filters = [], ?User $viewer = null): array
+    {
+        $row = $this->filtered($filters, $viewer)->toBase()
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN need_eftkad_by_father = '1' OR need_eftkad_from_meeting = '1' THEN 1 ELSE 0 END), 0) AS follow_up_count,"
+                .' COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? THEN 1 ELSE 0 END), 0) AS this_month_count',
+                [now()->startOfMonth(), now()->endOfMonth()],
+            )
+            ->first();
+
+        return [
+            'follow_up_count' => (int) $row->follow_up_count,
+            'this_month_count' => (int) $row->this_month_count,
+        ];
+    }
+
+    /** The visits this viewer may see, narrowed by the list filters. */
+    protected function filtered(array $filters, ?User $viewer): Builder
+    {
         return $this->visibleTo($viewer)
             ->when($filters['father'] ?? null, fn (Builder $q, $v) => $q->where('father_membership_code', $v))
             ->when($filters['servant'] ?? null, fn (Builder $q, $v) => $q->where('servant_membership_code', $v))
             ->when($filters['type'] ?? null, fn (Builder $q, $v) => $q->where('type', (int) $v))
             ->when($filters['date'] ?? null, fn (Builder $q, $v) => $this->applyDateFilter($q, trim($v)))
             ->when($this->parseDay($filters['date_from'] ?? null), fn (Builder $q, Carbon $d) => $q->where('date', '>=', $d->startOfDay()))
-            ->when($this->parseDay($filters['date_to'] ?? null), fn (Builder $q, Carbon $d) => $q->where('date', '<=', $d->endOfDay()))
-            ->orderByDesc('date')
-            ->orderByDesc('id')
-            ->paginate($perPage);
+            ->when($this->parseDay($filters['date_to'] ?? null), fn (Builder $q, Carbon $d) => $q->where('date', '<=', $d->endOfDay()));
     }
 
     /**
