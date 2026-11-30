@@ -90,6 +90,22 @@ class UserManagementTest extends TestCase
         $this->assertContains(['name' => 'User SRV1', 'membership_code' => 'SRV1'], $filters['former']);
     }
 
+    public function test_picker_lists_are_sorted_by_name(): void
+    {
+        $admin = $this->makeUser('ADM1', UserType::SERVANT, UserRole::ADMIN);
+        foreach (['SRV1' => 'Mina', 'SRV2' => 'Andrew', 'SRV3' => 'Kirollos'] as $code => $name) {
+            $this->makeUser($code)->update(['name' => $name]);
+        }
+        foreach (['FTH1' => 'Youssef', 'FTH2' => 'Bishoy'] as $code => $name) {
+            $this->makeUser($code, UserType::FATHER)->update(['name' => $name]);
+        }
+
+        $filters = $this->getJson('/api/settings/filters', $this->as($admin))->assertOk()->json('data');
+
+        $this->assertSame(['Andrew', 'Kirollos', 'Mina', 'User ADM1'], array_column($filters['servants'], 'name'));
+        $this->assertSame(['Bishoy', 'Youssef'], array_column($filters['fathers'], 'name'));
+    }
+
     public function test_deleting_signs_the_user_out(): void
     {
         $admin = $this->makeUser('ADM1', UserType::SERVANT, UserRole::ADMIN);

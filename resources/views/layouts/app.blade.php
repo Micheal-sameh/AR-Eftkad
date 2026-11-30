@@ -396,18 +396,22 @@
                 item.dataset.index = i;
                 item.innerHTML = '<span></span>' + (chosen ? Eftkad.icon('check', 16) : '');
                 item.firstChild.textContent = o.textContent;
+                item.dataset.search = normalize(o.textContent + ' ' + o.value);
                 menu.appendChild(item);
             });
             document.body.appendChild(menu);
 
             openFor = c;
+            var search = c.select.hasAttribute('data-searchable') ? addSearch(c) : null;
             place();
 
             var sel = menu.querySelector('.selected');
             // Scroll inside the menu only; scrollIntoView would scroll the page and trip the close-on-scroll rule below.
             if (sel) menu.scrollTop = Math.max(0, sel.offsetTop - menu.clientHeight / 2 + sel.offsetHeight / 2);
+            if (search) search.focus({ preventScroll: true });
 
-            menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            // Keeps focus on the trigger when picking an option, but lets the search box take focus.
+            menu.addEventListener('mousedown', function (e) { if (e.target !== search) e.preventDefault(); });
             menu.addEventListener('click', function (e) {
                 var item = e.target.closest('.select-option');
                 if (!item || item.classList.contains('disabled')) return;
@@ -420,6 +424,59 @@
 
             c.shell.classList.add('is-open');
             c.trigger.setAttribute('aria-expanded', 'true');
+        }
+
+        // Case-insensitive, and Arabic letter variants match each other (أ/إ/آ = ا, ة = ه, ى = ي, no diacritics).
+        function normalize(text) {
+            return String(text).toLowerCase()
+                .replace(/[ً-ْـ]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .trim();
+        }
+
+        // A search box pinned to the top of the menu (selects marked data-searchable): typing narrows
+        // the options by name or code; Enter picks the first match.
+        function addSearch(c) {
+            var T = (window.UI_TEXT && UI_TEXT.common) || {};
+            var box = document.createElement('div');
+            box.className = 'select-search';
+            // type=text + inputmode: phones still show a search key, without the forms plugin's
+            // blue focus ring and the native clear button that type=search brings.
+            box.innerHTML = '<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" />';
+            var input = box.firstChild;
+            input.placeholder = T.search || 'Search';
+            var empty = document.createElement('div');
+            empty.className = 'select-empty hidden';
+            empty.textContent = T.no_results || 'No results found';
+            menu.insertBefore(box, menu.firstChild);
+            menu.appendChild(empty);
+            // Fixed size while filtering, so the menu doesn't jump around as the list shrinks.
+            menu.style.height = Math.min(menu.scrollHeight, 256) + 'px';
+
+            input.addEventListener('input', function () {
+                var q = normalize(input.value);
+                var shown = 0;
+                menu.querySelectorAll('.select-option').forEach(function (item) {
+                    // The "all / choose" placeholder only shows while nothing is typed.
+                    var match = q === '' || (!item.classList.contains('is-placeholder') && item.dataset.search.indexOf(q) !== -1);
+                    item.classList.toggle('hidden', !match);
+                    if (match) shown++;
+                });
+                empty.classList.toggle('hidden', shown > 0);
+                menu.scrollTop = 0;
+            });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { closeMenu(); c.trigger.focus(); }
+                else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    var first = menu.querySelector('.select-option:not(.hidden):not(.disabled)');
+                    if (first) first.click();
+                }
+            });
+
+            return input;
         }
 
         function move(c, dir) {

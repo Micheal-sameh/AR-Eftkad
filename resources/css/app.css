@@ -251,6 +251,12 @@ main { min-height: calc(100vh - 5rem); }
 .select-option.selected { background: var(--primary-soft); color: var(--primary); font-weight: 650; }
 .select-option.is-placeholder { color: var(--ink-faint); }
 .select-option.disabled { opacity: .5; cursor: not-allowed; }
+/* Search box at the top of a data-searchable dropdown; stays put while the options scroll under it. */
+.select-search { position: sticky; top: -.3rem; z-index: 1; margin-top: -.3rem; margin-bottom: .3rem; padding: .3rem 0; background: var(--surface-raised); border-bottom: 1px solid var(--border); }
+.select-menu .select-search input { display: block; width: 100%; min-width: 0; height: 2.4rem; margin: 0; padding: 0 .7rem; appearance: none; border: 1px solid var(--border); border-radius: .6rem; background: var(--surface-soft); color: var(--ink); font-size: 16px; line-height: normal; box-shadow: none; outline: none; }
+.select-menu .select-search input::placeholder { color: var(--ink-faint); }
+.select-menu .select-search input:focus { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent); }
+.select-empty { padding: .8rem .7rem; color: var(--ink-faint); font-size: .78rem; text-align: center; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
 .input-shell .icon { pointer-events: none; }
 .input-shell select + .icon { position: absolute; inset-inline-end: .85rem; top: 50%; margin-top: -8px; transform: rotate(90deg); transition: transform .15s ease; }

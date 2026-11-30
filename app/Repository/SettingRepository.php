@@ -30,7 +30,10 @@ class SettingRepository
     public function filters()
     {
         return Cache::remember(User::FILTERS_CACHE_KEY, 600, function () {
+            // Alphabetical, so every father/servant picker lists people in name order.
             $byType = fn (int $type) => User::where('type', $type)
+                ->orderBy('name')
+                ->orderBy('membership_code')
                 ->get(['name', 'membership_code'])
                 ->map->only(['name', 'membership_code'])
                 ->values()

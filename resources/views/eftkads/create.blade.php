@@ -53,12 +53,12 @@
                 </label>
                 <label class="field">
                     <span class="field-label">{{ __('ui.fg.form.father') }} *</span>
-                    <span class="input-shell" data-shell="father_membership_code"><select id="f-father_membership_code"><option value="">{{ __('ui.visit_form.father_select_placeholder') }}</option></select><x-icon name="chevron" :size="16" /></span>
+                    <span class="input-shell" data-shell="father_membership_code"><select id="f-father_membership_code" data-searchable><option value="">{{ __('ui.visit_form.father_select_placeholder') }}</option></select><x-icon name="chevron" :size="16" /></span>
                     <span class="field-error" id="error-father_membership_code"></span>
                 </label>
                 <label class="field">
                     <span class="field-label">{{ __('ui.fg.form.servant') }} *</span>
-                    <span class="input-shell" data-shell="servant_membership_code"><select id="f-servant_membership_code"><option value="">{{ __('ui.visit_form.servant_select_placeholder') }}</option></select><x-icon name="chevron" :size="16" /></span>
+                    <span class="input-shell" data-shell="servant_membership_code"><select id="f-servant_membership_code" data-searchable><option value="">{{ __('ui.visit_form.servant_select_placeholder') }}</option></select><x-icon name="chevron" :size="16" /></span>
                     <span class="field-error" id="error-servant_membership_code"></span>
                 </label>
             </div>

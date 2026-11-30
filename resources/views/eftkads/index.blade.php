@@ -82,11 +82,11 @@
             <div class="sheet-fields">
                 <label class="field">
                     <span class="field-label">{{ __('ui.fg.visits.father') }}</span>
-                    <span class="input-shell"><select id="filter-father"><option value="">{{ __('ui.visits.filter_father_all') }}</option></select><x-icon name="chevron" :size="16" /></span>
+                    <span class="input-shell"><select id="filter-father" data-searchable><option value="">{{ __('ui.visits.filter_father_all') }}</option></select><x-icon name="chevron" :size="16" /></span>
                 </label>
                 <label class="field">
                     <span class="field-label">{{ __('ui.fg.visits.servant') }}</span>
-                    <span class="input-shell"><select id="filter-servant"><option value="">{{ __('ui.visits.filter_servant_all') }}</option></select><x-icon name="chevron" :size="16" /></span>
+                    <span class="input-shell"><select id="filter-servant" data-searchable><option value="">{{ __('ui.visits.filter_servant_all') }}</option></select><x-icon name="chevron" :size="16" /></span>
                 </label>
                 <label class="field">
                     <span class="field-label">{{ __('ui.fg.visits.type') }}</span>
