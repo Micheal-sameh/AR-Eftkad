@@ -63,7 +63,8 @@
                 </label>
             </div>
             <p style="margin: .5rem 0 .9rem; color: var(--ink-soft); font-size: .72rem">{{ __('ui.fg.form.father_or_servant_hint') }}</p>
-            <div class="form-grid">
+            {{-- One column at every width: the area goes under the address, not beside it. --}}
+            <div class="form-grid" style="grid-template-columns: 1fr">
                 <label class="field">
                     <span class="field-label">{{ __('ui.fg.form.address') }}</span>
                     <span class="input-shell" data-shell="correspondence_address"><input id="f-correspondence_address" type="text" placeholder="{{ __('ui.visit_form.address_placeholder') }}" /></span>
