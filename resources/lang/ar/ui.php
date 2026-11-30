@@ -244,6 +244,7 @@ return [
             'reason_shared' => 'مُشاركة معك',
             'recent_heading' => 'آخر زياراتي',
             'see_all' => 'كل الزيارات',
+            'icon_alt' => 'أيقونة السيدة العذراء تحمل الطفل يسوع',
         ],
         'profile' => [
             'eyebrow' => 'حسابي',

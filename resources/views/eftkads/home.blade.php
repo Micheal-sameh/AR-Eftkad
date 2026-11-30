@@ -14,10 +14,20 @@
             <div class="page-title">{{ __('ui.fg.home.title') }}</div>
             <p>{{ __('ui.fg.home.subtitle') }}</p>
         </div>
-        <a href="/visits/create" class="button button-primary desktop-only-flex">
-            <x-icon name="plus" :size="18" />
-            <span>{{ __('ui.fg.visits.new_visit') }}</span>
-        </a>
+        <div class="home-heading-end">
+            <a href="/visits/create" class="button button-primary desktop-only-flex">
+                <x-icon name="plus" :size="18" />
+                <span>{{ __('ui.fg.visits.new_visit') }}</span>
+            </a>
+            <button type="button" class="home-icon-btn" id="home-icon-open" aria-label="{{ __('ui.fg.home.icon_alt') }}">
+                <img class="home-icon" src="/images/theotokos.jpg" width="553" height="553" alt="" />
+            </button>
+        </div>
+    </div>
+
+    {{-- Tapping the icon shows it full size; tap anywhere or press Escape to close. --}}
+    <div class="icon-zoom hidden" id="icon-zoom" role="dialog" aria-modal="true" aria-label="{{ __('ui.fg.home.icon_alt') }}">
+        <img src="/images/theotokos.jpg" width="553" height="553" alt="{{ __('ui.fg.home.icon_alt') }}" />
     </div>
 
     <div class="feed-error hidden" id="home-error" role="alert">
@@ -41,9 +51,9 @@
             <strong>{{ __('ui.fg.home.new_heading') }}</strong>
             <span id="new-count"></span>
         </div>
-        <div class="visits-grid" id="new-grid"></div>
-        <div class="empty-state hidden" id="new-empty">
-            <div class="empty-icon"><x-icon name="check" :size="30" /></div>
+        <div class="visits-grid compact" id="new-grid"></div>
+        <div class="empty-state compact hidden" id="new-empty">
+            <div class="empty-icon"><x-icon name="check" :size="16" /></div>
             <strong>{{ __('ui.fg.home.new_empty') }}</strong>
         </div>
 
@@ -140,6 +150,16 @@
         if (!Eftkad.requireAuth()) return;
         loadHome();
         $('home-retry').addEventListener('click', loadHome);
+
+        function setIconZoom(open) {
+            $('icon-zoom').classList.toggle('hidden', !open);
+            if (!open) $('home-icon-open').focus();
+        }
+        $('home-icon-open').addEventListener('click', function () { setIconZoom(true); });
+        $('icon-zoom').addEventListener('click', function () { setIconZoom(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !$('icon-zoom').classList.contains('hidden')) setIconZoom(false);
+        });
         // The share button sits inside the card link: open the popup instead of the visit.
         $('home-content').addEventListener('click', function (ev) {
             const b = ev.target.closest('[data-share]');

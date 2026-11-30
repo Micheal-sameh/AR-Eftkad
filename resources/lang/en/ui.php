@@ -244,6 +244,7 @@ return [
             'reason_shared' => 'Shared with you',
             'recent_heading' => 'My recent visits',
             'see_all' => 'All visits',
+            'icon_alt' => 'Icon of Saint Mary holding the Child Jesus',
         ],
         'profile' => [
             'eyebrow' => 'My account',
