@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use Tests\TestCase;
 
-/** Pages that show another site in a frame (resources/views/framed-site.blade.php). */
+/** Pages that show another site in a frame (resources/views/about/framed-site.blade.php). */
 class FramedSitePagesTest extends TestCase
 {
     public function test_service_helper_frames_the_configured_site(): void
