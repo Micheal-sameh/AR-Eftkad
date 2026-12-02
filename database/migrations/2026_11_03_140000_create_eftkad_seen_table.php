@@ -24,10 +24,10 @@ return new class extends Migration
         });
 
         // Visits that exist today are not "new" to the people already on them.
-        foreach (['father_membership_code', 'servant_membership_code'] as $column) {
-            DB::statement("INSERT IGNORE INTO eftkad_seen (eftkad_id, membership_code, created_at, updated_at)
-                SELECT id, {$column}, NOW(), NOW() FROM eftkads WHERE {$column} IS NOT NULL");
-        }
+        DB::statement('INSERT IGNORE INTO eftkad_seen (eftkad_id, membership_code, created_at, updated_at)
+            SELECT id, father_membership_code, NOW(), NOW() FROM eftkads WHERE father_membership_code IS NOT NULL');
+        DB::statement('INSERT IGNORE INTO eftkad_seen (eftkad_id, membership_code, created_at, updated_at)
+            SELECT id, servant_membership_code, NOW(), NOW() FROM eftkads WHERE servant_membership_code IS NOT NULL');
         DB::statement('INSERT IGNORE INTO eftkad_seen (eftkad_id, membership_code, created_at, updated_at)
             SELECT eftkad_id, membership_code, NOW(), NOW() FROM eftkad_shares');
     }
