@@ -49,16 +49,12 @@
 
 @include('layouts.app.signout-modal')
 
+{{-- Layout modules bundled by resources/js/app.js; they need partials.api-js above:
+     resources/js/layout/select-menus.js, resources/js/layout/pull-to-refresh.js,
+     resources/js/layout/toast.js, resources/js/layout/install.js --}}
+@vite(['resources/js/app.js'])
 <script>
     @include('layouts.app.scripts.chrome')
-
-    @include('layouts.app.scripts.pull-to-refresh')
-
-    @include('layouts.app.scripts.select-menus')
-
-    @include('layouts.app.scripts.toast')
-
-    @include('layouts.app.scripts.install')
 </script>
 @yield('scripts')
 </body>

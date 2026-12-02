@@ -43,9 +43,9 @@ Route::withoutMiddleware([
 
     Route::view('/directory', 'directory.index')->name('directory.index');
 
-    // Pages showing another site in a frame (resources/views/framed-site.blade.php).
-    Route::view('/about-church', 'framed-site', ['page' => 'about_church', 'activeNav' => 'about-church', 'urlConfig' => 'services.about_church.url', 'zoomKey' => 'eftkad_church_week_zoom'])->name('about-church');
-    Route::view('/service-helper', 'framed-site', ['page' => 'service_helper', 'activeNav' => 'service-helper', 'urlConfig' => 'services.service_helper.url', 'zoomKey' => 'eftkad_service_helper_zoom'])->name('service-helper');
+    // Pages showing another site in a frame (resources/views/about/framed-site.blade.php).
+    Route::view('/about-church', 'about.framed-site', ['page' => 'about_church', 'activeNav' => 'about-church', 'urlConfig' => 'services.about_church.url', 'zoomKey' => 'eftkad_church_week_zoom'])->name('about-church');
+    Route::view('/service-helper', 'about.framed-site', ['page' => 'service_helper', 'activeNav' => 'service-helper', 'urlConfig' => 'services.service_helper.url', 'zoomKey' => 'eftkad_service_helper_zoom'])->name('service-helper');
     Route::permanentRedirect('/church-week', '/about-church'); // old address, kept for shared links
 
     Route::view('/about', 'about.index')->name('about');
