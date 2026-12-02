@@ -26,19 +26,19 @@
 @php($moreActive = collect($moreNav)->contains(fn ($item) => ($activeNav ?? '') === $item['key']))
 
 <div class="app-shell">
-@include('layouts.app.sidebar')
+    @include('layouts.app.sidebar')
 
     <div class="main-shell">
-@include('layouts.app.topbar')
+        @include('layouts.app.topbar')
 
-@include('layouts.app.install-banner')
+        @include('layouts.app.install-banner')
 
         <main>
             @yield('content')
         </main>
     </div>
 
-@include('layouts.app.bottom-nav')
+    @include('layouts.app.bottom-nav')
 </div>
 
 @include('layouts.app.more-sheet')
@@ -50,15 +50,15 @@
 @include('layouts.app.signout-modal')
 
 <script>
-@include('layouts.app.scripts.chrome')
+    @include('layouts.app.scripts.chrome')
 
-@include('layouts.app.scripts.pull-to-refresh')
+    @include('layouts.app.scripts.pull-to-refresh')
 
-@include('layouts.app.scripts.select-menus')
+    @include('layouts.app.scripts.select-menus')
 
-@include('layouts.app.scripts.toast')
+    @include('layouts.app.scripts.toast')
 
-@include('layouts.app.scripts.install')
+    @include('layouts.app.scripts.install')
 </script>
 @yield('scripts')
 </body>
