@@ -95,7 +95,7 @@
 @endsection
 
 @section('scripts')
-@include('partials.share-sheet')
+@include('eftkads.partials.share-sheet')
 <script>
     const VISIT_ID = {{ (int) $id }};
     const memberNames = {};

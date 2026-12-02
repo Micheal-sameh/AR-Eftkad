@@ -113,7 +113,7 @@
 @endsection
 
 @section('scripts')
-@include('partials.share-sheet')
+@include('eftkads.partials.share-sheet')
 <script>
     const PER_PAGE = 12;
     const TYPE_TONE = { 1: 'gold', 2: 'blue' }; // 1=Call, 2=Home
