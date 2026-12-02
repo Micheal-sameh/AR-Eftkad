@@ -265,6 +265,17 @@
         return Eftkad._home;
     };
 
+    // GET /regular-calls/summary, shared by the nav badge (layouts/app) and the home page card.
+    Eftkad.callsSummary = function () {
+        if (!Eftkad._calls) {
+            Eftkad._calls = Eftkad.api('/regular-calls/summary').then(function (res) {
+                if (!res || !res.ok) Eftkad._calls = null;
+                return res;
+            });
+        }
+        return Eftkad._calls;
+    };
+
     // Wires the AR/EN pill and the theme button (used on every page that renders them).
     Eftkad.initChrome = function () {
         document.querySelectorAll('.language-toggle button').forEach(function (b) {

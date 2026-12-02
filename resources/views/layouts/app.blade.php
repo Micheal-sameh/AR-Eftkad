@@ -13,6 +13,7 @@
     ['key' => 'visits', 'href' => '/visits/all', 'icon' => 'calendar', 'label' => __('ui.fg.nav.visits')],
     ['key' => 'create', 'href' => '/visits/create', 'icon' => 'plus', 'label' => __('ui.fg.nav.new_visit')],
     ['key' => 'directory', 'href' => '/directory', 'icon' => 'book', 'label' => __('ui.fg.nav.directory')],
+    ['key' => 'calls', 'href' => '/calls', 'icon' => 'phone', 'label' => __('ui.fg.nav.calls'), 'in_more' => true],
     ['key' => 'users', 'href' => '/users', 'icon' => 'users', 'label' => __('ui.fg.nav.users'), 'managers' => true, 'in_more' => true],
     ['key' => 'about-church', 'href' => '/about-church', 'icon' => 'cross', 'label' => __('ui.fg.about_church.title'), 'in_more' => true],
     ['key' => 'service-helper', 'href' => '/service-helper', 'icon' => 'graduation', 'label' => __('ui.fg.service_helper.title'), 'in_more' => true],
@@ -236,6 +237,19 @@
             document.querySelectorAll('[data-nav-key="home"]').forEach(function (a) {
                 (a.querySelector('.bottom-icon') || a).insertAdjacentHTML('beforeend', '<span class="nav-badge">' + (n > 9 ? '9+' : n) + '</span>');
             });
+        }).catch(function () {});
+
+        // Badge on Regular calls (and on More, where the link sits on phones): my calls due today.
+        Eftkad.callsSummary().then(function (res) {
+            var s = res && res.ok && res.data && res.data.data;
+            var n = s ? s.mine_due : 0;
+            if (!n) return;
+            var badge = '<span class="nav-badge">' + (n > 9 ? '9+' : n) + '</span>';
+            document.querySelectorAll('[data-nav-key="calls"]').forEach(function (a) {
+                (a.querySelector('.more-icon') || a).insertAdjacentHTML('beforeend', badge);
+            });
+            var more = document.querySelector('#more-toggle .bottom-icon');
+            if (more) more.insertAdjacentHTML('beforeend', badge);
         }).catch(function () {});
 
         // Signing out always asks first (the sidebar and the profile menu both land here).

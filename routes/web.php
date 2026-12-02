@@ -39,6 +39,8 @@ Route::withoutMiddleware([
     Route::view('/visits/create', 'eftkads.create')->name('visits.create');
     Route::view('/visits/{id}', 'eftkads.show')->name('visits.show');
 
+    Route::view('/calls', 'calls.index')->name('calls.index');
+
     Route::view('/directory', 'directory.index')->name('directory.index');
 
     // Pages showing another site in a frame (resources/views/framed-site.blade.php).

@@ -46,6 +46,13 @@
         <div class="visits-grid">@include('partials.skeleton-cards', ['count' => 4])</div>
     </div>
 
+    {{-- Regular calls: shown only when there is something for this person (calls due, or a leader with families waiting). --}}
+    <a href="/calls" class="calls-card hidden" id="calls-card">
+        <strong><x-icon name="phone" :size="18" />{{ __('ui.fg.calls.home_title') }}</strong>
+        <span class="calls-card-stats" id="calls-card-stats"></span>
+        <span class="section-link">{{ __('ui.fg.calls.home_open') }}</span>
+    </a>
+
     <div id="home-content" class="hidden">
         <div class="list-heading">
             <strong>{{ __('ui.fg.home.new_heading') }}</strong>
@@ -146,9 +153,28 @@
         $('home-content').classList.remove('hidden');
     }
 
+    // Regular calls card: due calls for everyone; leaders also see families waiting for a servant or needing help.
+    async function loadCallsCard() {
+        const res = await Eftkad.callsSummary();
+        const s = res.ok && res.data && res.data.data;
+        if (!s) return;
+        const T = UI_TEXT.fg.calls;
+        const stats = [];
+        if (s.mine_due) stats.push(['rose', T.home_due, s.mine_due]);
+        if (s.mine && !s.mine_due) stats.push(['blue', T.home_mine, s.mine]);
+        if (s.attention) stats.push(['rose', T.home_attention, s.attention]);
+        if (s.unassigned) stats.push(['gold', T.home_unassigned, s.unassigned]);
+        if (!stats.length) return;
+        $('calls-card-stats').innerHTML = stats.map(function (x) {
+            return '<span class="badge badge-' + x[0] + '">' + Eftkad.esc(x[1]) + ': ' + x[2] + '</span>';
+        }).join('');
+        $('calls-card').classList.remove('hidden');
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         if (!Eftkad.requireAuth()) return;
         loadHome();
+        loadCallsCard();
         $('home-retry').addEventListener('click', loadHome);
 
         function setIconZoom(open) {

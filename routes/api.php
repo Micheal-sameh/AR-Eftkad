@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AboutController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DevSwitcherController;
 use App\Http\Controllers\Api\EftkadController;
+use App\Http\Controllers\Api\RegularCallController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +57,18 @@ Route::group(['middleware' => 'auth.sso_or_sanctum'], function () {
         Route::delete('detail/{id}/share/{code}', [EftkadController::class, 'unshare']);
         Route::get('{all?}', [EftkadController::class, 'index']);
         Route::post('', [EftkadController::class, 'create']);
+    });
+
+    // Regular calls for families flagged "Emergency calls" (RegularCallService checks who may do what).
+    Route::group(['prefix' => 'regular-calls'], function () {
+        Route::get('', [RegularCallController::class, 'index']);
+        Route::get('summary', [RegularCallController::class, 'summary']);
+        Route::get('{id}/logs', [RegularCallController::class, 'logs']);
+        Route::put('{id}/assign', [RegularCallController::class, 'assign']);
+        Route::post('{id}/logs', [RegularCallController::class, 'log'])->middleware('throttle:60,1');
+        Route::delete('{id}/attention', [RegularCallController::class, 'clearAttention']);
+        Route::post('{id}/close', [RegularCallController::class, 'close']);
+        Route::post('{id}/reopen', [RegularCallController::class, 'reopen']);
     });
 
     Route::put('about', [AboutController::class, 'update'])->middleware('role:superadmin|owner');

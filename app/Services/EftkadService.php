@@ -11,6 +11,7 @@ class EftkadService
 {
     public function __construct(
         protected EftkadRepository $eftkadRepository,
+        protected RegularCallService $regularCalls,
     ) {}
 
     public function index(array $filters = [], int $perPage = EftkadRepository::DEFAULT_PER_PAGE, ?User $viewer = null)
@@ -101,6 +102,12 @@ class EftkadService
 
     public function create($input)
     {
-        return DB::transaction(fn () => $this->eftkadRepository->create($input));
+        return DB::transaction(function () use ($input) {
+            $eftkad = $this->eftkadRepository->create($input);
+            // Flagged "Emergency calls": the family goes on the regular calls list.
+            $this->regularCalls->flagFromVisit($eftkad);
+
+            return $eftkad;
+        });
     }
 }
