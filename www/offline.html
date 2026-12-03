@@ -38,14 +38,14 @@
     btn.style.opacity = '';
     btn.textContent = idleLabel;
     if (reason === 'offline') return; // still no internet: the page already says so
-    document.getElementById('msg-ar').innerHTML = 'الخدمة غير متاحة مؤقتاً<br>برجاء المحاولة مرة أخرى بعد قليل';
-    document.getElementById('msg-en').textContent = 'The service is still unavailable. Please try again shortly.';
+    document.getElementById('msg-ar').innerHTML = 'الخدمة ما زالت تحت الصيانة<br>برجاء المحاولة مرة أخرى بعد قليل';
+    document.getElementById('msg-en').textContent = 'The service is still under maintenance. Please try again shortly.';
   };
   // Opened as offline.html#server when the server answered with an error (502/503...) or could
   // not be reached while the phone is online: say so, and keep retrying until it is back.
   if (location.hash === '#server') {
-    document.getElementById('msg-ar').innerHTML = 'الخدمة غير متاحة مؤقتاً<br>جاري إعادة المحاولة تلقائياً…';
-    document.getElementById('msg-en').textContent = 'The service is temporarily unavailable. Retrying automatically…';
+    document.getElementById('msg-ar').innerHTML = 'الخدمة تحت الصيانة<br>برجاء المحاولة مرة أخرى بعد قليل، جاري إعادة المحاولة تلقائياً…';
+    document.getElementById('msg-en').textContent = 'The service is under maintenance. Retrying automatically…';
     setInterval(retry, 5000);
   }
 </script>

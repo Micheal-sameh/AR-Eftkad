@@ -53,8 +53,12 @@ import java.net.URL;
 import java.security.MessageDigest;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.capacitorjs.plugins.splashscreen.SplashScreenPlugin;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginHandle;
 
 public class MainActivity extends BridgeActivity {
 
@@ -259,7 +263,21 @@ public class MainActivity extends BridgeActivity {
         if (splashHidden) return;
         splashHidden = true;
         handler.removeCallbacks(splashTimeout);
-        view.evaluateJavascript("window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen&&Capacitor.Plugins.SplashScreen.hide()", null);
+        // Hide it natively: the bundled offline / maintenance page (file://) has no Capacitor bridge, so a
+        // JS SplashScreen.hide() there did nothing and the splash covered that page forever.
+        PluginHandle splash = getBridge().getPlugin("SplashScreen");
+        if (splash != null && splash.getInstance() instanceof SplashScreenPlugin) {
+            ((SplashScreenPlugin) splash.getInstance()).hide(
+                new PluginCall(null, "SplashScreen", PluginCall.CALLBACK_ID_DANGLING, "hide", new JSObject()) {
+                    @Override
+                    public void resolve() {
+                        // no JS caller to answer
+                    }
+                }
+            );
+        } else {
+            view.evaluateJavascript("window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen&&Capacitor.Plugins.SplashScreen.hide()", null);
+        }
     }
 
     // ---- biometric lock ----

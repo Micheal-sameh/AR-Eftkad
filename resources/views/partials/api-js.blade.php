@@ -125,7 +125,12 @@
             try {
                 res = await fetch('/api' + path, { ...opts, body, headers });
             } catch (e) {
+                this.reportServerError();
                 return { ok: false, status: 0, data: null, networkError: true };
+            }
+
+            if (res.status >= 500) {
+                this.reportServerError();
             }
 
             let data = null;
@@ -274,6 +279,104 @@
             });
         }
         return Eftkad._calls;
+    };
+
+    // ---- Server down / maintenance screen ----
+    // The service worker serves the cached page shell while the server is down, so the page opens but
+    // every API call fails and the screen stays empty. When an API call fails with a 5xx or cannot reach
+    // the server while the phone is online, ask a public endpoint whether the server is up. One broken
+    // endpoint must not take the whole app down, so the screen only shows when that check fails too.
+    // It then checks again every 10 s and reloads the page once the server answers.
+    Eftkad.serverDown = false;
+    Eftkad._serverCheck = null;
+
+    Eftkad.checkServer = function () {
+        if (!Eftkad._serverCheck) {
+            Eftkad._serverCheck = fetch('/api/about?_=' + Date.now(), {
+                headers: { Accept: 'application/json' },
+                cache: 'no-store',
+            }).then(function (r) { return r.ok; }, function () { return false; })
+                .then(function (up) { Eftkad._serverCheck = null; return up; });
+        }
+        return Eftkad._serverCheck;
+    };
+
+    Eftkad.reportServerError = function () {
+        // No internet at all is a different problem: the app shell's offline page handles it.
+        if (Eftkad.serverDown || navigator.onLine === false) return;
+        Eftkad.checkServer().then(function (up) {
+            if (!up && navigator.onLine !== false) Eftkad.showMaintenance();
+        });
+    };
+
+    Eftkad.showMaintenance = function () {
+        if (Eftkad.serverDown) return;
+        Eftkad.serverDown = true;
+
+        var ar = Eftkad.locale() === 'ar';
+        var T = {
+            title: ar ? 'الخدمة تحت الصيانة' : 'Under maintenance',
+            body: ar ? 'نعمل حالياً على تحسين الخدمة، برجاء المحاولة مرة أخرى بعد قليل.'
+                : 'We are working on the service. Please try again in a little while.',
+            other: ar ? 'The service is under maintenance. Please try again shortly.'
+                : 'الخدمة تحت الصيانة، برجاء المحاولة بعد قليل',
+            auto: ar ? 'جاري إعادة المحاولة تلقائياً…' : 'Retrying automatically…',
+            retry: ar ? 'إعادة المحاولة' : 'Retry',
+            checking: ar ? 'جاري التحقق…' : 'Checking…',
+            still: ar ? 'الخدمة ما زالت غير متاحة' : 'The service is still unavailable',
+        };
+
+        var dark = document.documentElement.classList.contains('dark');
+        var bg = dark ? '#1c2428' : '#faf9f6';
+        var fg = dark ? '#e6ebee' : '#263547';
+        var muted = dark ? '#9aa7b0' : '#647080';
+
+        var el = document.createElement('div');
+        el.id = 'eftkad-maintenance';
+        el.setAttribute('role', 'alertdialog');
+        el.setAttribute('aria-live', 'assertive');
+        el.dir = ar ? 'rtl' : 'ltr';
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;'
+            + 'align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;'
+            + 'text-align:center;font-family:inherit;background:' + bg + ';color:' + fg;
+        el.innerHTML =
+            '<div style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
+                + 'background:' + (dark ? '#2a363c' : '#e8eef1') + ';color:#3f5d6d">' + Eftkad.icon('alert', 36) + '</div>'
+            + '<h1 style="margin:0;font-size:1.4rem;font-weight:700">' + T.title + '</h1>'
+            + '<p style="margin:0;max-width:340px;line-height:1.7;font-size:1rem">' + T.body + '</p>'
+            + '<p dir="' + (ar ? 'ltr' : 'rtl') + '" style="margin:0;max-width:340px;line-height:1.6;font-size:.85rem;color:' + muted + '">' + T.other + '</p>'
+            + '<button type="button" style="margin-top:8px;background:#3f5d6d;color:#fff;border:0;border-radius:12px;'
+                + 'padding:12px 32px;font-size:1rem;font-family:inherit;cursor:pointer">' + T.retry + '</button>'
+            + '<p data-status style="margin:0;font-size:.85rem;color:' + muted + '">' + T.auto + '</p>';
+
+        var btn = el.querySelector('button');
+        var status = el.querySelector('[data-status]');
+
+        function check(manual) {
+            if (manual) {
+                btn.disabled = true;
+                btn.style.opacity = '.6';
+                btn.textContent = T.checking;
+            }
+            Eftkad.checkServer().then(function (up) {
+                if (up) { window.location.reload(); return; }
+                btn.disabled = false;
+                btn.style.opacity = '';
+                btn.textContent = T.retry;
+                if (manual) status.textContent = T.still;
+            });
+        }
+
+        btn.addEventListener('click', function () { check(true); });
+        setInterval(function () { if (navigator.onLine !== false) check(false); }, 10000);
+        window.addEventListener('online', function () { check(false); });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') check(false);
+        });
+
+        // Pages call the API on DOMContentLoaded, possibly before <body> exists in odd cases.
+        if (document.body) document.body.appendChild(el);
+        else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(el); });
     };
 
     // Wires the AR/EN pill and the theme button (used on every page that renders them).
