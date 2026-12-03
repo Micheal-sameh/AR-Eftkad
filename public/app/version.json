@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.1",
+  "versionCode": 7,
+  "versionName": "1.0.3",
   "url": "https://eftkad.avarewase.com/app/eftkad.apk",
-  "sha256": "07587da8a16a53b085324b28456550078d598b280cdb9e461c015673e202047b",
-  "notes": "إضافة صفحة عن التطبيق / About page added",
+  "sha256": "af410f341f1b731e2a63ff4d6c32afc0d9667f94b9b6db0c6672bff3af1c36df",
+  "notes": "صفحة الصيانة عند توقف الخدمة / Maintenance screen when the service is down",
   "force": false
 }

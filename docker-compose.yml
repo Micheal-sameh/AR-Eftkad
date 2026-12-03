@@ -13,6 +13,8 @@ services:
       target: app
       additional_contexts:
         eftkad-php-base: service:base
+    # Come back up by itself after a reboot or a crash (Docker's default is "no").
+    restart: unless-stopped
     env_file:
       - .env
     ports:

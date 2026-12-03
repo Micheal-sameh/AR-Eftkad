@@ -22,3 +22,5 @@ yarn-error.log
 
 /store-screenshots
 /uploads
+/.claude
+/.dowel
