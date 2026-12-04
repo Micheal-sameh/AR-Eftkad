@@ -30,6 +30,18 @@ class FramedSitePagesTest extends TestCase
         $this->get('/church-week')->assertRedirect('/about-church');
     }
 
+    public function test_site_url_cannot_break_out_of_the_inline_script(): void
+    {
+        config(['services.service_helper.url' => "https://x.test/'\"</script><script>alert(1)</script>"]);
+
+        $html = $this->get('/service-helper')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('<script>alert(1)', $html);
+        $this->assertStringNotContainsString("x.test/'", $html);
+        // Still handed to the script, just encoded as unicode escapes.
+        $this->assertStringContainsString('u003Cscriptu003Ealert(1)', str_replace('\\', '', $html));
+    }
+
     public function test_both_pages_are_in_the_more_sheet(): void
     {
         $html = $this->get('/visits')->assertOk()->getContent();

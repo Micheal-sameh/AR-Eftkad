@@ -87,21 +87,21 @@
     // Share the site's public page (works for people without an Eftkad account):
     // the phone's share menu when there is one, otherwise copy the link.
     document.getElementById('cw-share').addEventListener('click', async function () {
-        const url = {!! json_encode($siteUrl, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};
-        const text = {!! json_encode($t('share_text'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const url = @js($siteUrl, JSON_UNESCAPED_SLASHES);
+        const text = @js($t('share_text'), JSON_UNESCAPED_UNICODE);
         try {
             if (navigator.share) { await navigator.share({ title: text, text: text, url: url }); return; }
             await navigator.clipboard.writeText(url);
-            Eftkad.toast({!! json_encode($c('copied'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!});
+            Eftkad.toast(@js($c('copied'), JSON_UNESCAPED_UNICODE));
         } catch (e) {}
     });
 
     // Zoom the embedded site in/out (remembered on this device) and a full-screen toggle.
     (function () {
         const $ = function (id) { return document.getElementById(id); };
-        const MIN = 50, MAX = 200, STEP = 10, KEY = {!! json_encode($zoomKey, JSON_HEX_TAG) !!};
+        const MIN = 50, MAX = 200, STEP = 10, KEY = @js($zoomKey);
         const ICONS = { expand: Eftkad.icon('expand', 18), shrink: Eftkad.icon('shrink', 18) };
-        const LABELS = {!! json_encode(['fullscreen' => $c('fullscreen'), 'exit' => $c('exit_fullscreen')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        const LABELS = @js(['fullscreen' => $c('fullscreen'), 'exit' => $c('exit_fullscreen')], JSON_UNESCAPED_UNICODE);
         let zoom = 100;
         try { zoom = Math.min(MAX, Math.max(MIN, parseInt(localStorage.getItem(KEY), 10) || 100)); } catch (e) {}
 

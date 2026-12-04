@@ -23,7 +23,7 @@
 </div>
 <script>
     window.ShareSheet = (function () {
-        const T = {!! json_encode([
+        const T = @js([
             'done' => __('ui.visit_detail.share_done'),
             'error' => __('ui.visit_detail.share_error'),
             'copied' => __('ui.visit_detail.share_copied'),
@@ -31,7 +31,7 @@
             'assigned' => __('ui.visit_detail.share_assigned'),
             'father' => __('ui.fg.visits.father'),
             'servant' => __('ui.fg.visits.servant'),
-        ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        ], JSON_UNESCAPED_UNICODE);
         const $ = function (id) { return document.getElementById(id); };
         let visitId = null;
         let people = [];            // [{name, membership_code, role}]

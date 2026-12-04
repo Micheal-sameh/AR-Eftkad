@@ -161,7 +161,7 @@
         if (isLeader && c.needs_attention) actions.push(`<button type="button" class="button button-secondary" data-act="handled" data-id="${c.id}">${Eftkad.icon('check', 16)}<span>${e(T.mark_handled)}</span></button>`);
         actions.push(`<button type="button" class="button button-ghost" data-act="history" data-id="${c.id}">${Eftkad.icon('clock', 16)}<span>${e(T.history)}</span></button>`);
         if (c.eftkad_id) actions.push(`<a class="button button-ghost" href="/visits/${c.eftkad_id}">${Eftkad.icon('external', 16)}<span>${e(T.open_visit)}</span></a>`);
-        if (c.location_url) actions.push(`<a class="button button-ghost" href="${e(c.location_url)}" target="_blank" rel="noopener">${Eftkad.icon('map', 16)}<span>${e(T.map)}</span></a>`);
+        if (Eftkad.safeUrl(c.location_url)) actions.push(`<a class="button button-ghost" href="${e(Eftkad.safeUrl(c.location_url))}" target="_blank" rel="noopener">${Eftkad.icon('map', 16)}<span>${e(T.map)}</span></a>`);
         if (isLeader) actions.push(`<button type="button" class="button button-ghost" data-act="${active ? 'close' : 'reopen'}" data-id="${c.id}"><span>${e(active ? T.close : T.reopen)}</span></button>`);
 
         return `

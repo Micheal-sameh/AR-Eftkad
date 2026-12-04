@@ -143,8 +143,8 @@
 
         $('d-address').textContent = e.correspondence_address || UI_TEXT.common.dash;
         $('d-location').textContent = e.location || '';
-        if (e.location_url) {
-            $('d-location-url').href = e.location_url;
+        if (Eftkad.safeUrl(e.location_url)) {
+            $('d-location-url').href = Eftkad.safeUrl(e.location_url);
             $('d-location-url').classList.remove('hidden');
         }
 

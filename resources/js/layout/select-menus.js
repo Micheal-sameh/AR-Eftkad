@@ -53,8 +53,11 @@ Eftkad.enhanceSelects = function () {
             item.className = 'select-option' + (chosen ? ' selected' : '') + (o.disabled ? ' disabled' : '') + (o.value === '' ? ' is-placeholder' : '');
             item.setAttribute('role', 'option');
             item.dataset.index = i;
-            item.innerHTML = '<span></span>' + (chosen ? Eftkad.icon('check', 16) : '');
-            item.firstChild.textContent = o.textContent;
+            var label = document.createElement('span');
+            label.textContent = o.textContent;
+            item.appendChild(label);
+            // Icon markup comes from the fixed resources/icons.php registry, never from data.
+            if (chosen) item.insertAdjacentHTML('beforeend', Eftkad.icon('check', 16));
             item.dataset.search = normalize(o.textContent + ' ' + o.value);
             menu.appendChild(item);
         });

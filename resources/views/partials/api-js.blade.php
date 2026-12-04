@@ -190,6 +190,12 @@
         });
     };
 
+    // Only http(s) links may become an href: escaping alone lets "javascript:" URLs through.
+    Eftkad.safeUrl = function (url) {
+        var s = String(url || '').trim();
+        return /^https?:\/\//i.test(s) ? s : '';
+    };
+
     Eftkad.initials = function (name) {
         var words = String(name || '?').trim().split(/\s+/);
         if (words.length > 1) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();

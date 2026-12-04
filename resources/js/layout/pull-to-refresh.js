@@ -10,9 +10,10 @@ Eftkad.initPullToRefresh = function () {
     var THRESHOLD = 70, MAX = 120;
     var ring = document.createElement('div');
     ring.className = 'ptr';
-    ring.innerHTML = '<span class="ptr-ring"></span>';
+    var spinner = document.createElement('span');
+    spinner.className = 'ptr-ring';
+    ring.appendChild(spinner);
     document.body.appendChild(ring);
-    var spinner = ring.firstChild;
 
     var startY = 0, startX = 0, pull = 0, tracking = false, busy = false, armed = false;
 
