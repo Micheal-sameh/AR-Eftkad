@@ -7,8 +7,11 @@ use Illuminate\Support\Facades\App;
 class CommunicationType
 {
     public const WHATSAPP_CMC = 1;
+
     public const FACEBOOK_GROUP = 2;
+
     public const KENISTY_APP = 3;
+
     public const NO_COMMUNICATION = 4;
 
     private static function localizedNames(): array
@@ -31,6 +34,12 @@ class CommunicationType
                 'ar' => ' لا يوجد اتصال',
             ],
         ];
+    }
+
+    /** Raw values only, e.g. for Rule::in(). */
+    public static function values(): array
+    {
+        return array_keys(self::localizedNames());
     }
 
     public static function all(): array

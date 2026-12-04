@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UserType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * An admin adds a father or servant before they ever sign in. The membership code is what
@@ -23,7 +24,7 @@ class CreateUserRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'membership_code' => 'required|string|max:50|unique:users,membership_code',
-            'type' => 'required|integer|in:'.implode(',', array_column(UserType::all(), 'value')),
+            'type' => ['required', 'integer', Rule::in(UserType::values())],
             'phone' => 'nullable|string|max:30|unique:users,phone',
         ];
     }

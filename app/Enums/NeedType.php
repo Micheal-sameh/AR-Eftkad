@@ -7,10 +7,15 @@ use Illuminate\Support\Facades\App;
 class NeedType
 {
     public const SENIORS = 1;
+
     public const PATIENT = 2;
+
     public const JOB = 3;
+
     public const STUDING_HELP = 4;
+
     public const TNAWEL = 5;
+
     public const EMERGENCY_CALL = 6;
 
     private static function localizedNames(): array
@@ -41,6 +46,12 @@ class NeedType
                 'ar' => 'اتصال تليفوني دوري للطوارئ',
             ],
         ];
+    }
+
+    /** Raw values only, e.g. for Rule::in(). */
+    public static function values(): array
+    {
+        return array_keys(self::localizedNames());
     }
 
     public static function all(): array

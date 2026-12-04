@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\App;
 class MassAttendanceType
 {
     public const UNKNOWN = 1;
+
     public const REGULAR = 2;
+
     public const IRREGULAR = 3;
 
     private static function localizedNames(): array
@@ -26,6 +28,12 @@ class MassAttendanceType
                 'ar' => 'غير منتظم',
             ],
         ];
+    }
+
+    /** Raw values only, e.g. for Rule::in(). */
+    public static function values(): array
+    {
+        return array_keys(self::localizedNames());
     }
 
     public static function all(): array

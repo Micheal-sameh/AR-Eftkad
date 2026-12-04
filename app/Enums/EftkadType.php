@@ -24,6 +24,12 @@ class EftkadType
         ];
     }
 
+    /** Raw values only, e.g. for Rule::in(). */
+    public static function values(): array
+    {
+        return array_keys(self::localizedNames());
+    }
+
     public static function all(): array
     {
         $locale = App::currentLocale();

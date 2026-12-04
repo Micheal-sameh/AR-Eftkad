@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\App;
 class BoolType
 {
     public const FALSE = 0;
+
     public const True = 1;
 
     private static function localizedNames(): array
@@ -21,6 +22,12 @@ class BoolType
                 'ar' => 'لا',
             ],
         ];
+    }
+
+    /** Raw values only, e.g. for Rule::in(). */
+    public static function values(): array
+    {
+        return array_keys(self::localizedNames());
     }
 
     public static function all(): array
