@@ -69,7 +69,7 @@
         // Hash of app/Enums: editing any enum (names, translations) changes it, so
         // browsers drop entries cached under the old version instead of showing
         // stale labels until the TTL runs out.
-        CACHE_VERSION: '{{ substr(md5(implode('', array_map('file_get_contents', glob(app_path('Enums/*.php')) ?: []))), 0, 8) }}',
+        CACHE_VERSION: '{{ substr(hash('sha256', implode('', array_map('file_get_contents', glob(app_path('Enums/*.php')) ?: []))), 0, 8) }}',
 
         async cachedApi(path, ttlMs = 10 * 60 * 1000) {
             const versioned = this.CACHE_PREFIX + this.CACHE_VERSION + ':';

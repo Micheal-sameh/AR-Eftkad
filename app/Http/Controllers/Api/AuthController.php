@@ -167,7 +167,7 @@ class AuthController extends BaseController
     private function deviceName(Request $request): string
     {
         $deviceId = $request->string('device_id')->toString()
-            ?: sha1($request->userAgent() . '|' . $request->ip());
+            ?: hash('sha256', $request->userAgent() . '|' . $request->ip());
 
         return config('app.name') . ':' . $deviceId;
     }
