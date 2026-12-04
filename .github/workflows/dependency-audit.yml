@@ -1,0 +1,42 @@
+name: Dependency audit
+
+on:
+  push:
+    branches: [master, sso]
+  pull_request:
+  schedule:
+    # Weekly, so advisories published against unchanged dependencies still surface.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+
+      # Fails on any known advisory. Abandoned packages are only reported:
+      # doctrine/annotations is a hard dependency of darkaonline/l5-swagger.
+      - name: composer audit
+        run: composer audit --locked --abandoned=report
+
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: npm audit
+        run: npm audit --package-lock-only --audit-level=moderate
