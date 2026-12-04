@@ -106,9 +106,15 @@ Eftkad.enhanceSelects = function () {
         box.className = 'select-search';
         // type=text + inputmode: phones still show a search key, without the forms plugin's
         // blue focus ring and the native clear button that type=search brings.
-        box.innerHTML = '<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" />';
-        var input = box.firstChild;
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'search';
+        input.enterKeyHint = 'search';
+        input.autocomplete = 'off';
+        input.setAttribute('autocorrect', 'off');
+        input.spellcheck = false;
         input.placeholder = T.search || 'Search';
+        box.appendChild(input);
         var empty = document.createElement('div');
         empty.className = 'select-empty hidden';
         empty.textContent = T.no_results || 'No results found';
