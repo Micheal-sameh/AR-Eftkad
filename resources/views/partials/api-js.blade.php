@@ -176,7 +176,7 @@
 
     // Shared view helpers: inline SVG icons (same set as the icon Blade component),
     // HTML escaping, avatar initials, dark/light theme and a locale setter.
-    Eftkad.ICONS = @json(include resource_path('icons.php'));
+    Eftkad.ICONS = @json(\App\Support\Icon::all());
 
     Eftkad.icon = function (name, size) {
         size = size || 20;
