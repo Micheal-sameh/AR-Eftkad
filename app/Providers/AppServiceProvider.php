@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Auth\AvarewaseUserProvisioner;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Model::preventLazyLoading(! $this->app->isProduction());
     }
 }
