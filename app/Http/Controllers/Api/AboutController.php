@@ -28,12 +28,18 @@ class AboutController extends BaseController
             'body_en' => 'nullable|string|max:200000',
         ]);
 
+        $rows = [];
         foreach (self::FIELDS as $field) {
             if (! array_key_exists($field, $data)) {
                 continue;
             }
             $value = str_starts_with($field, 'body_') ? HtmlSanitizer::clean($data[$field]) : strip_tags((string) $data[$field]);
-            AppSetting::updateOrCreate(['key' => 'about.'.$field], ['value' => $value]);
+            $rows[] = ['key' => 'about.'.$field, 'value' => $value];
+        }
+
+        // One statement for every field instead of a select + write per field.
+        if ($rows) {
+            AppSetting::upsert($rows, ['key'], ['value']);
         }
 
         return response()->json(['data' => $this->content()]);

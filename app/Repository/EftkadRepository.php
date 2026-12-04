@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Eftkad;
 use App\Models\User;
 use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -97,7 +98,7 @@ class EftkadRepository
 
         try {
             $day = Carbon::createFromFormat('!d-m-Y', $value);
-        } catch (\Carbon\Exceptions\InvalidFormatException) {
+        } catch (InvalidFormatException) {
             return null;
         }
 
@@ -190,21 +191,42 @@ class EftkadRepository
      */
     public function share(Eftkad $eftkad, array $codes, string $sharedBy): void
     {
-        foreach ($codes as $code) {
-            $code = strtoupper($code);
-            if ($code === strtoupper($sharedBy)) {
-                continue;
-            }
+        $sharer = strtoupper($sharedBy);
+        $codes = collect($codes)
+            ->map(fn ($code) => strtoupper($code))
+            ->unique()
+            ->reject(fn ($code) => $code === $sharer)
+            ->values();
 
-            $share = $eftkad->shares()->firstOrCreate(
-                ['membership_code' => $code],
-                ['shared_by' => $sharedBy],
-            );
-
-            if ($share->wasRecentlyCreated) {
-                $eftkad->seen()->where('membership_code', $code)->delete();
-            }
+        if ($codes->isEmpty()) {
+            return;
         }
+
+        // Fixed number of queries regardless of how many codes are shared.
+        $existing = $eftkad->shares()
+            ->whereIn('membership_code', $codes)
+            ->pluck('membership_code')
+            ->map(fn ($code) => strtoupper($code));
+
+        $new = $codes->diff($existing)->values();
+
+        if ($new->isEmpty()) {
+            return;
+        }
+
+        $now = now();
+        $eftkad->shares()->getRelated()->newQuery()->insertOrIgnore(
+            $new->map(fn ($code) => [
+                'eftkad_id' => $eftkad->id,
+                'membership_code' => $code,
+                'shared_by' => $sharedBy,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])->all()
+        );
+
+        // Newly shared visits should show up as unseen for their new recipients.
+        $eftkad->seen()->whereIn('membership_code', $new)->delete();
     }
 
     public function unshare(Eftkad $eftkad, string $code): void
