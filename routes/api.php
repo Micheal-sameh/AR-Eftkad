@@ -53,6 +53,7 @@ Route::group(['middleware' => 'auth.sso_or_sanctum'], function () {
     Route::group(['prefix' => 'eftkads'], function () {
         Route::get('home', [EftkadController::class, 'home']);
         Route::get('detail/{id}', [EftkadController::class, 'show']);
+        Route::delete('detail/{id}', [EftkadController::class, 'destroy']);
         Route::get('detail/{id}/share', [EftkadController::class, 'shareInfo']);
         Route::post('detail/{id}/share', [EftkadController::class, 'share']);
         Route::delete('detail/{id}/share/{code}', [EftkadController::class, 'unshare']);

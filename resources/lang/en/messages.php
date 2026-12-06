@@ -105,6 +105,7 @@ return [
     'cannot demote owner' => 'Cannot remove the owner role from the last owner',
     'forbidden user action' => 'You are not allowed to make this change to this user',
     'eftkad not found' => 'Eftekad not found',
+    'eftkad deleted' => 'Eftekad deleted',
     'logout successfuly' => 'Signed out successfully',
     'avarewase no matching account' => 'Your Avarewase account has no membership code on file, so an AR-Eftkad account could not be created automatically. Contact an administrator.',
     'avarewase account linked elsewhere' => 'This membership code or email is already linked to a different Avarewase account. Sign in with that account, or contact an administrator.',

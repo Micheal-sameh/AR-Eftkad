@@ -110,6 +110,15 @@ class EftkadController extends BaseController
         return $this->apiResponse(new EftkadResource($eftkad));
     }
 
+    public function destroy(Request $request, $id)
+    {
+        if (! $this->eftkadService->delete($id, $request->user())) {
+            return $this->apiErrorResponse(message: trans('messages.eftkad not found'), status_code: 404);
+        }
+
+        return $this->apiResponse(message: trans('messages.eftkad deleted'));
+    }
+
     public function show(Request $request, $id)
     {
         $eftkad = $this->eftkadService->show($id, $request->user());

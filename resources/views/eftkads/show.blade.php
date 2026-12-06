@@ -42,6 +42,10 @@
                     <x-icon name="share" :size="18" />
                     <span>{{ __('ui.visit_detail.share_button') }}</span>
                 </button>
+                <button type="button" class="button button-danger hidden" id="delete-open" style="margin-top:.7rem">
+                    <x-icon name="trash" :size="18" />
+                    <span>{{ __('ui.visit_detail.delete_button') }}</span>
+                </button>
             </div>
         </div>
 
@@ -89,6 +93,22 @@
                 <div class="detail-section-title"><span><x-icon name="book" :size="19" /></span><strong>{{ __('ui.fg.detail.notes') }}</strong></div>
                 <p class="notes-copy" id="d-notes">{{ __('ui.visit_detail.no_notes') }}</p>
             </section>
+        </div>
+    </div>
+</div>
+
+<div class="modal-wrap hidden" id="delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-text">
+    <div class="modal-backdrop" data-delete-cancel></div>
+    <div class="modal signout-modal">
+        <div class="signout-icon"><x-icon name="trash" :size="24" /></div>
+        <div class="section-title" id="delete-title">{{ __('ui.visit_detail.delete_title') }}</div>
+        <p class="signout-text" id="delete-text">{{ __('ui.visit_detail.delete_hint') }}</p>
+        <div class="modal-actions">
+            <button type="button" class="button button-ghost" data-delete-cancel><span>{{ __('ui.visit_detail.delete_cancel') }}</span></button>
+            <button type="button" class="button button-danger" id="delete-confirm">
+                <x-icon name="trash" :size="18" />
+                <span>{{ __('ui.visit_detail.delete_button') }}</span>
+            </button>
         </div>
     </div>
 </div>
@@ -181,6 +201,31 @@
         if (!Eftkad.requireAuth()) return;
         loadDetail();
         $('share-open').addEventListener('click', function () { ShareSheet.open(VISIT_ID); });
+
+        // Deleting is for admins and super admins; the server enforces it too.
+        const me = Eftkad.user();
+        if (me && me.role && ['admin', 'superadmin'].indexOf(me.role.value) !== -1) {
+            $('delete-open').classList.remove('hidden');
+        }
+        const closeDelete = function () { $('delete-modal').classList.add('hidden'); };
+        $('delete-open').addEventListener('click', function () {
+            $('delete-modal').classList.remove('hidden');
+            $('delete-confirm').focus();
+        });
+        document.querySelectorAll('[data-delete-cancel]').forEach(function (el) { el.addEventListener('click', closeDelete); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDelete(); });
+        $('delete-confirm').addEventListener('click', async function () {
+            $('delete-confirm').disabled = true;
+            const res = await Eftkad.api('/eftkads/detail/' + VISIT_ID, { method: 'DELETE' });
+            if (res.ok) {
+                Eftkad.toast(UI_TEXT.visit_detail.delete_done);
+                setTimeout(function () { window.location.href = '/visits/all'; }, 600);
+                return;
+            }
+            $('delete-confirm').disabled = false;
+            closeDelete();
+            Eftkad.toast(UI_TEXT.visit_detail.delete_failed);
+        });
     });
 </script>
 @endsection

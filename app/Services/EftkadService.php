@@ -88,6 +88,16 @@ class EftkadService
         return $eftkad;
     }
 
+    /** Only admins and super admins may delete a visit. */
+    public function delete($id, User $viewer): bool
+    {
+        abort_unless($viewer->hasAnyRole([UserRole::ADMIN, UserRole::SUPERADMIN]), 403);
+
+        $eftkad = $this->eftkadRepository->show($id, $viewer);
+
+        return $eftkad ? (bool) $eftkad->delete() : false;
+    }
+
     protected function isManagerOrAssigned($eftkad, User $viewer): bool
     {
         if ($viewer->hasAnyRole(UserRole::MANAGERS)) {
