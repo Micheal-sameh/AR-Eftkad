@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.0.3",
+  "versionCode": 8,
+  "versionName": "1.0.4",
   "url": "https://eftkad.avarewase.com/app/eftkad.apk",
-  "sha256": "af410f341f1b731e2a63ff4d6c32afc0d9667f94b9b6db0c6672bff3af1c36df",
-  "notes": "صفحة الصيانة عند توقف الخدمة / Maintenance screen when the service is down",
+  "sha256": "1937670df92966df950274d97f585c89f11e4b8fb85a58bf744e0970a1eb8be8",
+  "notes": "تسجيل الخروج يمسح الجلسة فوراً / Sign-out now clears the session immediately",
   "force": false
 }
