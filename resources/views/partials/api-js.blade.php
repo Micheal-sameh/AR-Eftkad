@@ -149,8 +149,19 @@
         },
 
         async logout() {
-            await this.api('/auth/logout', { method: 'POST' });
+            // Clear the local session first: it must not depend on the network, or closing the app while
+            // the request is pending would leave the token behind. The request carries the saved token
+            // (keepalive lets it finish after navigation) and is only waited on briefly.
+            const token = this.token();
             this.clearAuth();
+            if (token) {
+                const request = fetch('/api/auth/logout', {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+                }).catch(function () {});
+                await Promise.race([request, new Promise(function (resolve) { setTimeout(resolve, 1500); })]);
+            }
             window.location.href = '/login';
         },
 

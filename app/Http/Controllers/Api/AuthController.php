@@ -140,7 +140,7 @@ class AuthController extends BaseController
     {
         // Null-safe: if the request has no resolvable token (already revoked, or the user was set
         // by another guard), signing out must still succeed instead of crashing with a 500.
-        $request->user()?->currentAccessToken()?->delete();
+        $request->user('sanctum')?->currentAccessToken()?->delete();
         auth()->guard('web')->logout();
 
         return $this->apiResponse(message: trans('messages.logout successfuly'));

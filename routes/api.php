@@ -33,7 +33,8 @@ Route::view('/documentation', 'vendor.l5-swagger.index', [
 Route::get('about', [AboutController::class, 'show'])->middleware('throttle:60,1');
 
 Route::group(['prefix' => 'auth'], function () {
-    Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+    // No auth middleware: signing out with an already-revoked token must still answer 200.
+    Route::post('logout', [AuthController::class, 'logout']);
 
     Route::get('avarewase/redirect', [AuthController::class, 'avarewaseRedirect'])->middleware('throttle:20,1');
     Route::match(['get', 'post'], 'avarewase/callback', [AuthController::class, 'avarewaseCallback'])->middleware('throttle:20,1');
