@@ -202,9 +202,9 @@
         loadDetail();
         $('share-open').addEventListener('click', function () { ShareSheet.open(VISIT_ID); });
 
-        // Deleting is for admins and super admins; the server enforces it too.
+        // Deleting is for admins, super admins and the owner; the server enforces it too.
         const me = Eftkad.user();
-        if (me && me.role && ['admin', 'superadmin'].indexOf(me.role.value) !== -1) {
+        if (me && me.role && ['admin', 'superadmin', 'owner'].indexOf(me.role.value) !== -1) {
             $('delete-open').classList.remove('hidden');
         }
         const closeDelete = function () { $('delete-modal').classList.add('hidden'); };
