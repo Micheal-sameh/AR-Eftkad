@@ -24,7 +24,7 @@ class EftkadService
 
     public function show($id, ?User $viewer = null)
     {
-        $eftkad = $this->eftkadRepository->show($id, $viewer)?->load('shares');
+        $eftkad = $this->eftkadRepository->show($id, $viewer)?->load('shares', 'creator');
 
         // Opening a visit clears its "new" flag on the viewer's home page.
         if ($eftkad && $viewer?->membership_code) {
@@ -110,10 +110,10 @@ class EftkadService
             && in_array($code, [strtoupper((string) $eftkad->father_membership_code), strtoupper((string) $eftkad->servant_membership_code)], true);
     }
 
-    public function create($input)
+    public function create($input, User $creator)
     {
-        return DB::transaction(function () use ($input) {
-            $eftkad = $this->eftkadRepository->create($input);
+        return DB::transaction(function () use ($input, $creator) {
+            $eftkad = $this->eftkadRepository->create($input, $creator);
             // Flagged "Emergency calls": the family goes on the regular calls list.
             $this->regularCalls->flagFromVisit($eftkad);
 

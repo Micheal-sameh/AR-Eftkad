@@ -58,6 +58,47 @@ class BatchWritesTest extends TestCase
         return $count;
     }
 
+    public function test_new_visit_records_who_created_it_and_ignores_a_client_value(): void
+    {
+        $servant = $this->makeUser('S1');
+        $other = $this->makeUser('A1');
+
+        $response = $this->postJson('/api/eftkads', [
+            'membership_code' => 'E1C1F001NR1',
+            'date' => now()->format('d-m-Y'),
+            'need_eftkad_by_father' => 0,
+            'servant_membership_code' => 'S1',
+            'type' => EftkadType::HOME,
+            'created_by' => $other->membership_code,
+        ], $this->as($servant))->assertOk()->assertJsonPath('data.created_by.membership_code', 'S1');
+        $id = $response->json('data.id');
+
+        $this->assertSame('S1', Eftkad::findOrFail($id)->created_by);
+
+        $servant->delete();
+        $admin = $this->makeUser('B1', UserRole::ADMIN);
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson("/api/eftkads/detail/{$id}", $this->as($admin))
+            ->assertOk()
+            ->assertJsonPath('data.created_by.membership_code', 'S1');
+    }
+
+    public function test_visit_without_a_creator_omits_created_by(): void
+    {
+        $admin = $this->makeUser('B1', UserRole::ADMIN);
+        $visit = Eftkad::create([
+            'membership_code' => 'E1C1F001NR1',
+            'date' => now(),
+            'need_eftkad_by_father' => 0,
+            'type' => EftkadType::HOME,
+        ]);
+
+        $this->getJson("/api/eftkads/detail/{$visit->id}", $this->as($admin))
+            ->assertOk()
+            ->assertJsonMissingPath('data.created_by');
+    }
+
     public function test_share_adds_new_codes_skips_existing_and_self_and_resets_seen(): void
     {
         $servant = $this->makeUser('S1');

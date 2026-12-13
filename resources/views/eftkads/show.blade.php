@@ -81,6 +81,10 @@
                         <div class="info-icon"><x-icon name="user" :size="18" /></div>
                         <div><span>{{ __('ui.fg.visits.servant') }}</span><strong id="d-servant">—</strong></div>
                     </div>
+                    <div class="info-row">
+                        <div class="info-icon"><x-icon name="user" :size="18" /></div>
+                        <div><span>{{ __('ui.fg.detail.created_by') }}</span><strong id="d-created-by">—</strong></div>
+                    </div>
                 </div>
             </section>
 
@@ -170,6 +174,9 @@
 
         $('d-father').textContent = person(e.father_membership_code);
         $('d-servant').textContent = person(e.servant_membership_code);
+        const by = e.created_by;
+        $('d-created-by').textContent = !by ? UI_TEXT.common.dash
+            : by.name ? by.name + ' (' + by.membership_code + ')' : by.membership_code;
 
         $('d-status').innerHTML = [
             statusItem(t.mass, !!e.mass_attendence && e.mass_attendence.value === 2, e.mass_attendence ? e.mass_attendence.name : ''),

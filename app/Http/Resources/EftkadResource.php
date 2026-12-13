@@ -45,6 +45,12 @@ class EftkadResource extends JsonResource
             'type' => new EnumResource($this->type, EftkadType::class),
             // Only present on the home page's "new" list: 'assigned' or 'shared'.
             'new_reason' => $this->whenHas('new_reason'),
+            // Only present where the relation is loaded (the detail and create responses).
+            // The name is null if no account holds that code any more.
+            'created_by' => $this->when($this->created_by && $this->relationLoaded('creator'), fn () => [
+                'name' => $this->creator?->name,
+                'membership_code' => $this->created_by,
+            ]),
             // Only present on the detail view, where the relation is loaded.
             'shared_with' => $this->whenLoaded('shares', fn () => $this->shares->pluck('membership_code')->all()),
         ];

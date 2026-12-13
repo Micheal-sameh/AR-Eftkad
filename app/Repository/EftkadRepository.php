@@ -234,9 +234,9 @@ class EftkadRepository
         $eftkad->shares()->where('membership_code', strtoupper($code))->delete();
     }
 
-    public function create($input)
+    public function create($input, User $creator)
     {
-        return $this->model->create([
+        $eftkad = $this->model->newInstance([
             'membership_code' => $input->membership_code,
             'date' => Carbon::parse($input->date),
             'correspondence_address' => $input->correspondence_address,
@@ -259,5 +259,10 @@ class EftkadRepository
             'servant_membership_code' => $input->servant_membership_code,
             'type' => $input->type,
         ]);
+        $eftkad->created_by = $creator->membership_code;
+        $eftkad->setRelation('creator', $creator);
+        $eftkad->save();
+
+        return $eftkad;
     }
 }

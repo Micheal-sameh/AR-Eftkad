@@ -441,6 +441,7 @@ return [
             'load_more' => 'Load more',
         ],
         'detail' => [
+            'created_by' => 'Created by',
             'edit' => 'Edit',
             'phone' => 'Phone',
             'needs' => 'Pastoral Needs',

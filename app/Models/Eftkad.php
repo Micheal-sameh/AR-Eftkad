@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Eftkad extends Model
@@ -39,6 +40,12 @@ class Eftkad extends Model
         'needs' => 'array',
         'communication_means' => 'array',
     ];
+
+    /** Who recorded the visit; still named after their account is deleted. */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'membership_code')->withTrashed();
+    }
 
     public function shares(): HasMany
     {

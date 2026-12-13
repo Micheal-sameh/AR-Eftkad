@@ -42,7 +42,7 @@ class EftkadController extends BaseController
 
         $input = new EftkadCreateDTO(...$data);
 
-        $eftkad = $this->eftkadService->create($input);
+        $eftkad = $this->eftkadService->create($input, $user);
         $this->eftkadService->markSeen($eftkad, $user);
 
         return $this->apiResponse(new EftkadResource($eftkad));
