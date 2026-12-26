@@ -1,8 +1,8 @@
 {
-  "versionCode": 8,
-  "versionName": "1.0.4",
+  "versionCode": 9,
+  "versionName": "1.0.5",
   "url": "https://eftkad.avarewase.com/app/eftkad.apk",
-  "sha256": "1937670df92966df950274d97f585c89f11e4b8fb85a58bf744e0970a1eb8be8",
-  "notes": "تسجيل الخروج يمسح الجلسة فوراً / Sign-out now clears the session immediately",
+  "sha256": "92711dbed5d53a65c325c51247a25c7a2d3d915fcffa8dae47ae1038aed9267a",
+  "notes": "أيقونة الكريسماس للتطبيق / Christmas app icon",
   "force": false
 }
