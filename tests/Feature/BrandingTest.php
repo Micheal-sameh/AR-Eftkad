@@ -57,7 +57,7 @@ class BrandingTest extends TestCase
         $this->putJson('/api/settings/branding', ['christmas_icon' => false], $this->as(UserRole::ADMIN))->assertOk();
         $normal = $this->get('/app-icon/icon-192.png')->assertOk();
         $this->assertFileEquals(public_path('icons/icon-192.png'), $normal->baseResponse->getFile()->getPathname());
-        $this->assertStringContainsString('no-cache', $normal->headers->get('Cache-Control'));
+        $this->assertSame('no-cache, private', $normal->headers->get('Cache-Control'));
         $etag = $normal->headers->get('ETag');
         $this->get('/app-icon/icon-192.png', ['If-None-Match' => $etag])->assertStatus(304);
 

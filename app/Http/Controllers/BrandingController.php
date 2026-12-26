@@ -51,6 +51,8 @@ class BrandingController extends Controller
         $response = response()->file($path, ['Cache-Control' => 'no-cache']);
         // Compare by content only: the two sets' file dates say nothing about which one is newer.
         $response->setAutoEtag();
+        // "private" stops Cloudflare caching it and replacing no-cache with its own hours-long browser cache.
+        $response->setPrivate();
         $response->headers->remove('Last-Modified');
         $response->isNotModified($request);
 
