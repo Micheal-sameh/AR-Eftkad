@@ -326,6 +326,7 @@ public class MainActivity extends BridgeActivity {
     private void checkForUpdate() {
         if (lock.isShowing() || lock.hasPendingUnlock()) return;
         updater.checkForUpdate();
+        StoreUpdate.check(this); // Google Play builds only
     }
 
     // ---- location permission ----
@@ -389,8 +390,13 @@ public class MainActivity extends BridgeActivity {
         }
         if (relock) {
             lock.show(installedVersionLabel());
-            lock.authenticate(lock::remove);
+            lock.authenticate(() -> {
+                lock.remove();
+                checkForUpdate();
+            });
         }
+        // Ask again on every return, so closing Play's update screen does not skip the update
+        if ("visits".equals(target) && splashHidden) handler.postDelayed(this::checkForUpdate, 1000);
         handler.postDelayed(() -> {
             if (!isOnline() && getBridge() != null) {
                 getBridge().getWebView().loadUrl(OFFLINE_URL);
