@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandingController;
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,12 @@ Route::withoutMiddleware([
     VerifyCsrfToken::class,
 ])->group(function () {
     Route::redirect('/', '/visits');
+
+    // Served by PHP so the icons follow the CHRISTMAS_ICON flag. branding.json is read by the phone apps.
+    Route::get('/manifest.webmanifest', [BrandingController::class, 'manifest']);
+    Route::get('/branding.json', [BrandingController::class, 'flags']);
+    Route::get('/app-icon/{file}', [BrandingController::class, 'icon'])
+        ->where('file', '(icon-(192|512)(-maskable)?|apple-touch-icon)\.png');
 
     Route::view('/login', 'auth.login')->name('login');
     Route::view('/login/avarewase/callback', 'auth.avarewase-callback')->name('login.avarewase.callback');

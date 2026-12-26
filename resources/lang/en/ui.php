@@ -271,6 +271,12 @@ return [
             'not_set' => 'Not set',
             'version' => 'App version',
             'error' => 'Could not load your details.',
+            'app_icon' => 'App icon (for everyone)',
+            'icon_default' => 'Normal',
+            'icon_christmas' => 'Christmas',
+            'icon_hint' => 'Phones change the icon later, after the app is opened and closed.',
+            'icon_saved' => 'App icon changed',
+            'icon_failed' => 'Could not change the app icon',
         ],
         'about_church' => [
             'eyebrow' => 'Our church',

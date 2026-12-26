@@ -19,7 +19,7 @@
 
     <div class="signin-card">
         <div class="brand">
-            <div class="brand-mark"><img src="/icons/icon-192.png?v=2" alt="{{ __('ui.app_name') }}" /></div>
+            <div class="brand-mark"><img src="{{ \App\Support\Branding::url('icon-192.png') }}" alt="{{ __('ui.app_name') }}" /></div>
             <div>
                 <div class="brand-name">Eftkad <span>افتقاد</span></div>
                 <div class="brand-subtitle">{{ __('ui.fg.subtitle') }}</div>

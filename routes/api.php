@@ -88,5 +88,11 @@ Route::group(['middleware' => 'auth.sso_or_sanctum'], function () {
     Route::group(['as' => 'api.', 'prefix' => 'settings'], function () {
         Route::get('/enums', [SettingController::class, 'enums']);
         Route::get('/filters', [SettingController::class, 'filters']);
+
+        // The app icon switch on the profile page.
+        Route::middleware('role:admin|superadmin|owner')->group(function () {
+            Route::get('/branding', [SettingController::class, 'branding']);
+            Route::put('/branding', [SettingController::class, 'updateBranding'])->middleware('throttle:30,1');
+        });
     });
 });

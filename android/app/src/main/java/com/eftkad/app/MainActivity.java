@@ -242,6 +242,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
+        LauncherIcon.refresh(this);
         getBridge().getWebView().addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void retry() {
@@ -368,6 +369,7 @@ public class MainActivity extends BridgeActivity {
         // process can be killed.
         android.webkit.CookieManager.getInstance().flush();
         lock.onStop();
+        if (!isChangingConfigurations()) LauncherIcon.apply(this);
         stoppedAt = System.currentTimeMillis();
     }
 

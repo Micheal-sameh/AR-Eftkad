@@ -1,8 +1,8 @@
-const CACHE_NAME = 'eftkad-shell-v5';
+const CACHE_NAME = 'eftkad-shell-v6';
 const APP_SHELL = [
     '/login',
     '/manifest.webmanifest',
-    '/icons/icon-192.png?v=2',
+    '/app-icon/icon-192.png',
     '/icons/icon-512.png?v=2',
 ];
 
@@ -56,7 +56,7 @@ self.addEventListener('activate', function (event) {
     self.clients.claim();
 });
 
-// Network-first for navigations and API calls (data must stay fresh),
+// Network-first for navigations, API calls, the manifest and app icons (they must stay fresh),
 // falling back to cache when offline. Cache-first for static assets.
 self.addEventListener('fetch', function (event) {
     const request = event.request;
@@ -64,6 +64,18 @@ self.addEventListener('fetch', function (event) {
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+
+    // the manifest and /app-icon/ follow the seasonal icon switch, so they must not be served cache-first
+    if (url.pathname === '/manifest.webmanifest' || url.pathname.startsWith('/app-icon/')) {
+        event.respondWith(
+            fetch(request)
+                .then(function (response) { return remember(request, response); })
+                .catch(function () {
+                    return caches.match(request).then(function (cached) { return cached || Response.error(); });
+                })
+        );
+        return;
+    }
 
     if (url.pathname.startsWith('/api/')) {
         event.respondWith(

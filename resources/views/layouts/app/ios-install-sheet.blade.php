@@ -10,7 +10,7 @@
         <ol class="install-steps">
             <li><span class="install-step-icon"><x-icon name="ios-share" :size="22" /></span><span>{{ __('ui.fg.install.ios_step1') }}</span></li>
             <li><span class="install-step-icon"><x-icon name="add-square" :size="22" /></span><span>{{ __('ui.fg.install.ios_step2') }}</span></li>
-            <li><span class="install-step-icon"><img src="/icons/icon-192.png?v=2" alt="" /></span><span>{{ __('ui.fg.install.ios_step3') }}</span></li>
+            <li><span class="install-step-icon"><img src="{{ \App\Support\Branding::url('icon-192.png') }}" alt="" /></span><span>{{ __('ui.fg.install.ios_step3') }}</span></li>
         </ol>
         <p class="install-note">{{ __('ui.fg.install.ios_note') }}</p>
         <button type="button" class="button button-primary wide" data-ios-install-close>{{ __('ui.fg.install.ios_done') }}</button>

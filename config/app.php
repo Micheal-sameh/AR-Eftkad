@@ -18,6 +18,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Show the Christmas app icon on the website, the PWA and the phone apps (see App\Support\Branding).
+    'christmas_icon' => (bool) env('CHRISTMAS_ICON', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

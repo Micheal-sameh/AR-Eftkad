@@ -1,5 +1,5 @@
         <header class="topbar">
-            <div class="topbar-brand" aria-hidden="true"><img class="brand-logo" src="/icons/icon-192.png?v=2" alt="" width="40" height="40" />{{ app()->getLocale() === 'ar' ? 'افتقاد' : 'Eftkad' }}</div>
+            <div class="topbar-brand" aria-hidden="true"><img class="brand-logo" src="{{ \App\Support\Branding::url('icon-192.png') }}" alt="" width="40" height="40" />{{ app()->getLocale() === 'ar' ? 'افتقاد' : 'Eftkad' }}</div>
             <div class="topbar-title">
                 <span class="topbar-kicker" id="topbar-greeting">{{ __('ui.fg.greeting_anon') }}</span>
                 <strong>{{ __('ui.fg.welcome') }}</strong>

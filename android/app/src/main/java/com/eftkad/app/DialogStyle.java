@@ -36,7 +36,7 @@ final class DialogStyle {
 
     static ImageView dialogLogo(Context context) {
         ImageView logo = new ImageView(context);
-        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setImageResource(LauncherIcon.resource(context));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(context, 64), dp(context, 64));
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         lp.bottomMargin = dp(context, 14);

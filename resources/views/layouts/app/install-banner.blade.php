@@ -1,5 +1,5 @@
         <div class="install-banner hidden" id="install-banner">
-            <div class="install-icon"><img src="/icons/icon-192.png?v=2" alt="" /></div>
+            <div class="install-icon"><img src="{{ \App\Support\Branding::url('icon-192.png') }}" alt="" /></div>
             <div class="install-copy">
                 <strong>{{ __('ui.fg.install.title') }}</strong>
                 <span id="install-text">{{ __('ui.fg.install.text') }}</span>

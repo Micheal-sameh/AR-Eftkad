@@ -52,6 +52,16 @@
                 <button type="button" class="chip" data-theme="dark"><x-icon name="moon" :size="16" /><span>{{ __('ui.fg.profile.dark') }}</span></button>
             </div>
 
+            {{-- Admins and above: the app icon for everyone --}}
+            <div id="p-icon-wrap" class="hidden" style="margin-bottom: 1.1rem">
+                <div class="field-label">{{ __('ui.fg.profile.app_icon') }}</div>
+                <div class="chips form-chips" id="p-icon">
+                    <button type="button" class="chip" data-christmas="0"><span>{{ __('ui.fg.profile.icon_default') }}</span></button>
+                    <button type="button" class="chip" data-christmas="1"><span>{{ __('ui.fg.profile.icon_christmas') }}</span></button>
+                </div>
+                <p style="color:var(--ink-faint)">{{ __('ui.fg.profile.icon_hint') }}</p>
+            </div>
+
             <div id="p-version-wrap" class="hidden">
                 <div class="field-label">{{ __('ui.fg.profile.version') }}</div>
                 <div id="p-version" dir="ltr" style="color:var(--ink-faint)"></div>
@@ -91,6 +101,27 @@
         document.querySelectorAll('#p-theme .chip').forEach(function (c) { c.classList.toggle('selected', (c.dataset.theme === 'dark') === dark); });
     }
 
+    function markIcon(christmas) {
+        document.querySelectorAll('#p-icon .chip').forEach(function (c) { c.classList.toggle('selected', (c.dataset.christmas === '1') === christmas); });
+    }
+
+    async function loadIconSwitch(u) {
+        if (!u.role || ['admin', 'superadmin', 'owner'].indexOf(u.role.value) === -1) return;
+        const res = await Eftkad.api('/settings/branding');
+        if (!res.ok) return;
+        markIcon(res.data.data.christmas_icon);
+        $('p-icon-wrap').classList.remove('hidden');
+    }
+
+    async function setIcon(christmas) {
+        const res = await Eftkad.api('/settings/branding', { method: 'PUT', body: { christmas_icon: christmas } });
+        if (!res.ok) { Eftkad.toast(@json(__('ui.fg.profile.icon_failed'))); return; }
+        markIcon(res.data.data.christmas_icon);
+        // show the new logo on this page too (the address stays the same, so ask for it again)
+        document.querySelectorAll('img[src^="/app-icon/"]').forEach(function (img) { img.src = img.getAttribute('src').split('?')[0] + '?t=' + Date.now(); });
+        Eftkad.toast(@json(__('ui.fg.profile.icon_saved')));
+    }
+
     // Shows the cached user straight away; the cache is refreshed once per app open (Eftkad.syncUser).
     async function loadProfile() {
         const u = await Eftkad.syncUser();
@@ -98,6 +129,7 @@
         if (!u || !u.id) { $('profile-error').classList.remove('hidden'); return; }
         renderProfile(u);
         $('profile-content').classList.remove('hidden');
+        loadIconSwitch(u);
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -116,6 +148,10 @@
         $('p-lang').addEventListener('click', function (e) {
             const b = e.target.closest('[data-lang]');
             if (b) Eftkad.setLocale(b.dataset.lang); // reloads the page in the new language
+        });
+        $('p-icon').addEventListener('click', function (e) {
+            const b = e.target.closest('[data-christmas]');
+            if (b && !b.classList.contains('selected')) setIcon(b.dataset.christmas === '1');
         });
         $('p-theme').addEventListener('click', function (e) {
             const b = e.target.closest('[data-theme]');

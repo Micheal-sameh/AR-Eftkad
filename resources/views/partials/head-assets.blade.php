@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="إفتقاد" />
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2" />
-<link rel="icon" href="/icons/icon-192.png?v=2" />
+<link rel="apple-touch-icon" href="{{ \App\Support\Branding::url('apple-touch-icon.png') }}" />
+<link rel="icon" href="{{ \App\Support\Branding::url('icon-192.png') }}" />
 {{-- Only ship the UI_TEXT sections a page's JS reads; pages declare them with @php($uiSections = [...]). --}}
 <script>try{if(localStorage.getItem("eftkad_theme")==="dark"){document.documentElement.classList.add("dark");document.querySelector('meta[name="theme-color"]').setAttribute("content","#1c2428")}}catch(e){}</script>
 <script>try{var f=localStorage.getItem("eftkad_font");if(f==="1"||f==="2")document.documentElement.setAttribute("data-font",f)}catch(e){}</script>
